@@ -1,847 +1,865 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>보물 탐험대 - 연결 리스트 시뮬레이터</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <style>
-    @import url('https://cdn.jsdelivr.net/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap');
-    
-    html, body {
-      height: 100vh;
-      overflow: hidden;
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #fefce8;
-      color: #2d2211;
-      user-select: none;
-    }
-
-    .font-jua {
-      font-family: 'Jua', sans-serif;
-    }
-
-    .sticker-card {
-      border: 3px solid #2d2211;
-      box-shadow: 4px 4px 0px #2d2211;
-    }
-
-    /* Node card basic styling */
-    .slot-card {
-      border: 2.5px solid #2d2211;
-      box-shadow: 3px 3px 0px #2d2211;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* Disconnected Shake Animation */
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-1px, 0, 0); }
-      20%, 80% { transform: translate3d(2px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-      40%, 60% { transform: translate3d(4px, 0, 0); }
-    }
-    .shake-anim {
-      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    /* Pulse Glow Animation */
-    @keyframes pulse-glow {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.6)); }
-      50% { transform: scale(1.03); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.9)); }
-    }
-    .animate-pulse-glow {
-      animation: pulse-glow 1.6s infinite ease-in-out;
-    }
-
-    @keyframes bounce-short {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    .animate-bounce-short {
-      animation: bounce-short 1.2s infinite ease-in-out;
-    }
-
-    /* SVG Curve line animations */
-    .chain-svg-line {
-      transition: all 0.4s ease-in-out;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>동아리 명단 링크드 리스트 (클래스)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFD566;--card:#FFF9E8;--ink:#3D1A05;--ink2:#7A3E12;--soft:#FFF1C9;--red:#D92323;--blue:#2563EB;--green:#15803D;--line:#E8D29B;--font:'Noto Sans KR',system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--mono:'JetBrains Mono','Noto Sans KR',ui-monospace,Consolas,monospace;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:500;line-height:1.5}
+[hidden]{display:none!important}
+button,select,input{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1380px;margin:0 auto;padding:20px 12px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h1{margin:0;font-size:clamp(21px,3vw,32px);font-weight:900}
+.tabs{display:flex;gap:6px;padding:6px;border:2px solid #C9972F;border-radius:20px;background:#F5C45A}
+.tabs button{border:0;background:transparent;padding:10px 16px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink2)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:7px 7px 0 var(--ink);padding:22px 20px}
+.badge{display:inline-block;padding:3px 14px;border-radius:999px;border:1.5px solid var(--ink2);background:#FFE08A;font-size:12px;font-weight:900}
+h2{margin:8px 0 2px;font-size:clamp(18px,2.2vw,23px);font-weight:900}
+.sub{margin:0;color:var(--ink2);font-weight:700;font-size:14px}
+.red{color:var(--red)}.blue{color:var(--blue)}
+code{font-family:var(--mono)}
+/* 슬라이드 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px}
+.slide{text-align:center;display:flex;flex-direction:column}
+.art{flex:1;display:flex;align-items:center;justify-content:center;min-height:170px;margin:10px 0}
+.art svg{width:100%;max-width:360px;height:auto}
+.note{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:14.5px}
+.note code{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:0 5px;font-size:13px}
+/* 실습 */
+.sim{display:flex;flex-direction:column;gap:14px}
+/* 조작부: 리스트 시뮬레이터와 같은 3열 */
+.panel{display:grid;grid-template-columns:auto auto 1fr;gap:10px 12px;align-items:center}
+.panel .gl{width:30px}
+#bReset,#bReset2{justify-self:end;white-space:nowrap}
+.field{display:inline-flex;flex-direction:column;align-items:flex-start;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 10px 4px;font-weight:900;font-size:12.5px;line-height:1.3;min-width:150px}
+.field select{border:0;background:transparent;font-weight:900;font-size:15px;cursor:pointer;padding:0;margin-left:-2px}
+.field.app{border-color:var(--blue);background:#EFF5FF}.field.mem{border-color:var(--red);background:#FFF3F3}.field.qry{border-color:var(--ink2);background:#fff}
+.field input{width:120px;border:2px solid var(--line);border-radius:8px;padding:1px 6px;font-weight:900;font-size:15px}
+.field .row b.none{color:#B08A4E;font-weight:700;font-size:13px}
+.cell{fill:#FFF6DC;stroke:#E0C98F;stroke-width:1.2;stroke-dasharray:4 4}
+.l.fold{color:#C99A5B}
+.field .row{display:flex;align-items:center;gap:8px}
+.field .row b{font-size:15px}
+.mini{border:2px solid var(--ink2);background:#FFF6DC;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:900;cursor:pointer;color:var(--ink2)}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gl{font-size:13px;font-weight:900;color:var(--ink2)}
+.btn{border:3px solid var(--ink);border-radius:18px;padding:11px 16px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--ink);color:#fff}
+.btn code{font-weight:700}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.b{background:var(--blue)}.btn.r{background:var(--red)}.btn.p{background:#fff;color:var(--ink)}
+.btn.sm{padding:7px 10px;font-size:13.5px;border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
+.btn.sm:active{box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.mode-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:9px 20px;font-weight:900;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.editor{position:absolute;z-index:5;display:flex;gap:4px;align-items:center;background:#fff;border:2.5px solid var(--blue);border-radius:10px;padding:4px;box-shadow:3px 3px 0 var(--ink)}
+.editor input{width:66px;font-family:var(--mono);font-weight:700;font-size:15px;border:2px solid var(--line);border-radius:6px;padding:2px 4px;text-align:center}
+.editor button{border:2px solid var(--ink);background:var(--blue);color:#fff;border-radius:8px;font-weight:900;padding:2px 8px;cursor:pointer}
+.lkhit{fill:transparent;cursor:text}.lkhit:hover{fill:rgba(37,99,235,.14)}
+.nd.lost{opacity:.45}.nd.lost .bx{fill:#D6D0C4;stroke:#8A7A63}
+.nd.blank .lk{fill:#D9F5B8}
+.nd.bad .lk{stroke:var(--red);stroke-width:2.6}
+.field.task{border-color:var(--ink2);background:#FFF6DC}.field.task b{font-size:15px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.hint{font-size:12.5px;font-weight:700;color:var(--ink2)}
+/* 말풍선: 리스트와 같은 상자 */
+.msg{height:calc(2em + 12px);display:flex;align-items:center;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;background:var(--soft);border:2px solid var(--line)}
+.msg.warn{background:#FFF1C9;border-color:#B07A00}.msg.bad{background:#FFE0E0;border-color:var(--red);color:#7A1010}.msg.good{background:#DCF5E3;border-color:var(--green);color:#0F5A2B}
+.simgrid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:18px;align-items:start}
+.left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.missions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mission{border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;background:#fff}
+.mission h3{margin:0 0 4px;font-size:14.5px;font-weight:900}
+.mission ol{margin:0;padding-left:20px}.mission p{margin:6px 0 0;font-weight:700}
+/* 그림 (640 x 262 좌표를 상자 폭에 맞춤) */
+.stagewrap{position:relative;width:100%;aspect-ratio:640/394;background:var(--soft);border:3px solid var(--ink);border-radius:22px;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font-family:var(--font)}
+svg .mono{font-family:var(--mono)}
+.nd{cursor:pointer}
+.nd .bx{fill:#FFC93C;stroke:var(--ink);stroke-width:2.4}
+.nd .lk{fill:#FFF6DC}
+.nd .dv{stroke:var(--ink);stroke-width:2}
+.nd.new .bx{stroke:var(--red);stroke-width:3.2}
+.nd.find .bx{fill:#BFDBFE;stroke:var(--blue);stroke-width:3.2}
+.nd.gone{opacity:.45}.nd.gone .bx{stroke-dasharray:6 4;fill:#F3E3BD}
+.nd.pick .bx{stroke:var(--blue);stroke-width:3.2}
+.ar{fill:none;stroke-width:3}
+.ar.k{stroke:var(--ink);stroke-width:2.6}.ar.b{stroke:var(--blue);stroke-width:3.4}.ar.r{stroke:var(--red);stroke-width:3.4}
+.ar.cut{stroke:#B9A07A;stroke-width:2.4;stroke-dasharray:5 4}
+.old{text-decoration:line-through;fill:#9C8A6E}
+.anim .hop,.anim .chg{animation:ci .35s both;animation-delay:var(--d)}
+.anim .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d);transform-box:fill-box;transform-origin:center}
+@keyframes ci{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+/* 코드 창 */
+.code{background:var(--ink);color:#FFE9A8;border-radius:20px;padding:16px 18px;min-width:0}
+.code h4{margin:10px 0 6px;font-size:13px;font-weight:700;color:#C99A5B;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code h4:first-child{margin-top:0}
+.code pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:#2F1304;border:1.5px solid #5A2C10;border-radius:12px;padding:8px 6px}
+.code pre.hist{max-height:300px;overflow:auto;padding:8px 10px;white-space:pre;font-size:12px}
+.copy{white-space:nowrap;border:1.5px solid #C99A5B;background:transparent;color:#FFE9A8;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.l{display:block;padding:0 8px;border-radius:6px;white-space:pre-wrap}
+.l.off{opacity:.38}.l.on{background:#7A3412;color:#fff;opacity:1}
+.l .c{color:#7FAF6A;font-weight:500}.l.on .c{color:#B5E3A0}
+.c{color:#7FAF6A}
+.t{color:#7DFFA6;font-weight:700}
+.out{color:#FFFFFF;font-weight:700;background:#5A2C10}
+.sf{color:#B98A5E;font-weight:500}.l.on .sf{color:#E8C49A}
+.vh{color:#8EC1FF;font-weight:700}.vc{color:#FFC46B;font-weight:700}.vp{color:#D8A8FF;font-weight:700}.vn{color:#FF9B9B;font-weight:700}
+.foot{margin-top:20px;text-align:center;font-size:12.5px;color:var(--ink2);font-weight:700}
+@media(max-width:1200px){.code pre.hist{max-height:280px}}
+@media(max-width:960px){.grid,.simgrid,.missions{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.msg{height:auto;min-height:calc(2em + 12px)}}
+@media(max-width:600px){.panel{grid-template-columns:1fr}#bReset,#bReset2{justify-self:start}.panel>span:empty{display:none}}
+@media(max-width:480px){.card{padding:16px 12px;box-shadow:5px 5px 0 var(--ink)}.tabs button{padding:9px 12px;font-size:14px}.btn{font-size:14px;padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.anim .hop,.anim .chg,.anim .pop{animation:none}}
+</style>
 </head>
-<body class="h-screen p-3 bg-[#fefce8] flex flex-col justify-between overflow-hidden">
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>🎤 동아리 명단으로 배우는 링크드 리스트</h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-slides" aria-selected="true">슬라이드</button>
+    <button role="tab" id="tab-sim" aria-selected="false">실습 시뮬레이터</button>
+  </nav>
+</header>
+<main>
+<section id="view-slides">
+ <div class="grid">
+  <article class="card slide"><h2>회원 노드 = 이름 + 다음 주소</h2><p class="sub">나는 동아리 회장입니다. 명단은 가나다순입니다.</p><div class="art" id="art1"></div><div class="note">회원은 메모리의 <b>아무 칸</b>에나 들어갑니다. 칸 번호가 곧 <b>주소</b>입니다.<br><b class="blue">head</b>에는 첫 회원의 주소가, 링크 칸에는 다음 회원의 주소가 있습니다.<br>마지막 회원의 링크는 <b class="red">None</b> → 여기가 끝입니다.</div></article>
+  <article class="card slide"><h2>가나다 자리에 끼우기</h2><p class="sub">신세경이 가입을 신청했습니다.</p><div class="art" id="art2"></div><div class="note">'손흥민'의 링크 숫자 <b class="red">하나만 바뀝니다 (106 → 103)</b><br>다른 회원은 자기 칸 그대로입니다. 리스트라면 뒤의 회원이 모두 밀립니다.<br><b class="red">단, 자리를 찾으려면 head부터 링크를 따라가야 합니다.</b></div></article>
+  <article class="card slide"><h2>탈퇴: 건너뛰게 바꾸기</h2><p class="sub">손흥민이 탈퇴했습니다.</p><div class="art" id="art3"></div><div class="note">앞 회원 '박보검'의 링크만 바꾸면 끝입니다 <b class="red">(101 → 106)</b><br>비게 된 101번 칸은 다음 신청자가 쓸 수 있습니다.<br><b class="blue">다음 시간: 링크가 2개라면? → 트리</b></div></article>
+ </div>
+</section>
 
-  <!-- TOP HEADER BANNER -->
-  <header class="w-full mb-2 flex justify-between items-center bg-[#fffbef] p-2.5 px-4 rounded-2xl sticker-card shrink-0">
-    <div class="flex items-center gap-2.5">
-      <span class="text-2xl">🏴‍☠️</span>
-      <div>
-        <h1 class="text-base sm:text-lg font-jua text-[#2d2211] tracking-tight leading-tight">
-          보물 탐험대: 연결 리스트 (Linked List) 시뮬레이터
-        </h1>
-        <p class="text-[11px] font-bold text-amber-900 leading-none mt-0.5">
-          "노드의 물리적 위치는 가만히 고정! 오직 link(포인터) 화살표 번호만 교체된다!"
-        </p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 text-xs font-black">
-      <span class="bg-amber-200 px-2.5 py-1 rounded-xl border border-amber-950 text-amber-950 font-jua">
-        총 5개 고정 노드 (0번~4번)
-      </span>
-      <button onclick="resetGame()" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-xl border-2 border-amber-950 font-jua transition-all flex items-center gap-1 shadow-sm active:translate-y-0.5">
-        <i class="fa-solid fa-rotate-right"></i> 초기화
-      </button>
-    </div>
-  </header>
-
-  <!-- MAIN DASHBOARD -->
-  <main class="w-full flex-1 grid grid-cols-12 gap-3 min-h-0 overflow-hidden">
-    
-    <!-- LEFT COLUMN: MAP BOARD & CONTROL LOG (5 Columns) -->
-    <section class="col-span-5 flex flex-col gap-2 min-h-0 h-full">
-      
-      <!-- MAP BOARD -->
-      <div class="bg-[#fffbef] rounded-2xl p-3 sticker-card flex-1 flex flex-col justify-between relative overflow-hidden min-h-0">
-        <div class="flex justify-between items-center mb-1 shrink-0">
-          <span class="text-xs font-jua text-emerald-950 bg-emerald-200 px-2.5 py-0.5 rounded-lg border border-emerald-950">
-            🗺️ 탐험 거점 지도 (Waypoints Map)
-          </span>
-          <span class="text-[10px] font-bold text-amber-900">
-            목적지: 4번 보물상자 (link = -1)
-          </span>
-        </div>
-
-        <!-- MAP CANVAS CONTAINER -->
-        <div id="map-board-wrapper" class="relative w-full flex-1 bg-emerald-100/70 rounded-xl border-2 border-[#2d2211] p-2 shadow-inner overflow-hidden flex flex-col justify-between">
-          <svg id="svg-map-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-10">
-            <defs>
-              <marker id="arrow-map" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
-              </marker>
-              <marker id="arrow-blocked" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
-              </marker>
-            </defs>
-            <g id="svg-map-paths"></g>
-          </svg>
-
-          <!-- FIXED MAP NODES & OBSTACLES GRID -->
-          <div class="grid grid-cols-3 gap-2.5 h-full relative z-20">
-            
-            <!-- Row 1: Node 0 (출발지) -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div id="map-node-0" class="bg-white border-2 border-amber-600 rounded-xl p-2 shadow text-center w-full relative">
-                <span class="absolute -top-2.5 left-2 bg-amber-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">0번 노드</span>
-                <div class="text-lg">🚩</div>
-                <div class="font-jua text-xs text-amber-950">출발지</div>
-                <div id="map-link-0" class="text-[9px] font-mono font-black text-blue-700 bg-blue-50 px-1 py-0.2 rounded border border-blue-200 mt-0.5">link: -1</div>
-              </div>
-            </div>
-
-            <!-- Obstacle 1: 거대한 바위 -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div class="bg-red-100/90 border-2 border-red-400 rounded-xl p-1.5 text-center shadow-sm">
-                <div class="text-2xl animate-bounce-short">🪨</div>
-                <div class="text-[9px] font-black text-red-900">거대한 바위</div>
-              </div>
-            </div>
-
-            <!-- Node 1: 다이아몬드 -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div id="map-node-1" class="bg-white border-2 border-blue-500 rounded-xl p-2 shadow text-center w-full relative">
-                <span class="absolute -top-2.5 left-2 bg-blue-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">1번 노드</span>
-                <div class="text-lg">💎</div>
-                <div class="font-jua text-xs text-blue-950">다이아몬드</div>
-                <div id="map-link-1" class="text-[9px] font-mono font-black text-blue-700 bg-blue-50 px-1 py-0.2 rounded border border-blue-200 mt-0.5">link: -1</div>
-              </div>
-            </div>
-
-            <!-- Row 2: Node 3 (황금 열쇠) -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div id="map-node-3" class="bg-white border-2 border-yellow-500 rounded-xl p-2 shadow text-center w-full relative">
-                <span class="absolute -top-2.5 left-2 bg-yellow-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">3번 노드</span>
-                <div class="text-lg">🌟</div>
-                <div class="font-jua text-xs text-yellow-950">황금 열쇠</div>
-                <div id="map-link-3" class="text-[9px] font-mono font-black text-blue-700 bg-blue-50 px-1 py-0.2 rounded border border-blue-200 mt-0.5">link: -1</div>
-              </div>
-            </div>
-
-            <!-- Obstacle 2: 무서운 몬스터 -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div class="bg-red-100/90 border-2 border-red-400 rounded-xl p-1.5 text-center shadow-sm">
-                <div class="text-2xl animate-bounce-short">👾</div>
-                <div class="text-[9px] font-black text-red-900">무서운 몬스터</div>
-              </div>
-            </div>
-
-            <!-- Node 2: 사파이어 -->
-            <div class="col-span-1 flex items-center justify-center">
-              <div id="map-node-2" class="bg-white border-2 border-purple-500 rounded-xl p-2 shadow text-center w-full relative">
-                <span class="absolute -top-2.5 left-2 bg-purple-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">2번 노드</span>
-                <div class="text-lg">🔷</div>
-                <div class="font-jua text-xs text-purple-950">사파이어</div>
-                <div id="map-link-2" class="text-[9px] font-mono font-black text-blue-700 bg-blue-50 px-1 py-0.2 rounded border border-blue-200 mt-0.5">link: -1</div>
-              </div>
-            </div>
-
-            <!-- Row 3: Node 4 (전설의 보물상자 / Goal) -->
-            <div class="col-span-3 flex items-center justify-center pt-1">
-              <div id="map-node-4" class="bg-amber-200 border-2 border-emerald-600 rounded-xl p-2 shadow text-center w-48 relative">
-                <span class="absolute -top-2.5 left-2 bg-emerald-700 text-white text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">4번 노드 (Goal)</span>
-                <div class="text-xl">👑</div>
-                <div class="font-jua text-xs text-amber-950">전설의 보물상자</div>
-                <div id="map-link-4" class="text-[9px] font-mono font-black text-emerald-800 bg-emerald-100 px-1 py-0.2 rounded border border-emerald-300 mt-0.5">link: -1</div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- ANIMATED ROBOT MARKER -->
-          <div id="robot-marker" class="absolute z-30 transition-all duration-500 ease-in-out transform -translate-x-1/2 -translate-y-1/2 pointer-events-none hidden">
-            <div class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap animate-bounce-short flex items-center gap-1 border border-amber-950">
-              <span>🤖</span> 탐험 로봇
-            </div>
-          </div>
-
-        </div>
-
-        <!-- RUN BUTTON & INSTRUCTION -->
-        <button onclick="runTraversal()" class="mt-2 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-jua text-xs sm:text-sm rounded-xl border-2 border-amber-950 shadow-[3px_3px_0px_#2d2211] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2 shrink-0">
-          <i class="fa-solid fa-play"></i>
-          <span>▶️ 연결 리스트 경로 탐험 실행하기</span>
-        </button>
-      </div>
-
-      <!-- TERMINAL CONSOLE -->
-      <div class="bg-amber-950 text-amber-100 p-2.5 rounded-2xl sticker-card font-mono text-[11px] space-y-1 shrink-0">
-        <div class="flex justify-between items-center text-amber-400 font-bold border-b border-amber-800 pb-1">
-          <span>파이썬 연결 상태</span>
-          <span id="head-badge" class="text-[10px] bg-red-500 text-white px-2 py-0.2 rounded-full font-sans font-bold">head = 0번</span>
-        </div>
-        <p id="code-chain-display" class="text-yellow-300 font-black text-[11px] leading-tight truncate">
-          head(0번) ➔ -1 (연결된 노드 없음)
-        </p>
-      </div>
-
-    </section>
-
-    <!-- RIGHT COLUMN: FIXED REAL-TIME CHAIN TRACK & POINTER CONTROLS (7 Columns) -->
-    <section class="col-span-7 flex flex-col gap-2 min-h-0 h-full">
-      
-      <!-- REAL-TIME CHAIN TRACK WITH 5 FIXED SLOTS -->
-      <div class="bg-[#fffbef] rounded-2xl p-2.5 sticker-card flex flex-col justify-between gap-1 shrink-0">
-        <div class="flex justify-between items-center">
-          <div class="flex items-center gap-2">
-            <span class="bg-blue-600 text-white font-mono font-black px-2 py-0.5 rounded-lg border border-amber-950 text-[11px]">
-              head = 0번
-            </span>
-            <span class="text-xs font-jua text-amber-950">
-              🔗 실시간 순서 체인 (고정 포인터 배선판)
-            </span>
-          </div>
-          <span id="chain-status-badge" class="text-[10px] font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-950">
-            상태 정상
-          </span>
-        </div>
-
-        <!-- WARNING BANNER FOR PENDING ACTIONS -->
-        <div id="unreachable-warning-bar" class="hidden bg-red-100 border-2 border-red-500 rounded-lg p-1.5 px-2 text-[10px] font-black text-red-950 flex justify-between items-center animate-pulse">
-          <span id="warning-msg-text">⚠️ 노드의 위치 정돈이 필요합니다!</span>
-          <span class="text-[9px] bg-red-600 text-white px-2 py-0.5 rounded font-sans font-bold">
-            버튼을 눌러 위치를 정돈하세요 ⬇️
-          </span>
-        </div>
-
-        <!-- FIXED 5-SLOT CONTAINER WITH SVG CURVED ARROW OVERLAY -->
-        <div id="chain-track-wrapper" class="relative bg-amber-100/90 rounded-xl border-2 border-[#2d2211] p-3 pt-8 pb-8 min-h-[185px] flex items-center justify-between shadow-inner overflow-hidden">
-          
-          <!-- SVG BEZIER CURVED LINES OVERLAY -->
-          <svg id="svg-chain-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-10">
-            <defs>
-              <marker id="chain-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
-              </marker>
-            </defs>
-            <g id="svg-chain-paths"></g>
-          </svg>
-
-          <!-- 5 FIXED SLOT CARDS (0, 1, 2, 3, 4) -->
-          <div class="w-full grid grid-cols-5 gap-2 relative z-20">
-            <!-- SLOT 0 -->
-            <div id="slot-container-0" class="flex flex-col items-center"></div>
-            <!-- SLOT 1 -->
-            <div id="slot-container-1" class="flex flex-col items-center"></div>
-            <!-- SLOT 2 -->
-            <div id="slot-container-2" class="flex flex-col items-center"></div>
-            <!-- SLOT 3 -->
-            <div id="slot-container-3" class="flex flex-col items-center"></div>
-            <!-- SLOT 4 -->
-            <div id="slot-container-4" class="flex flex-col items-center"></div>
-          </div>
-
-        </div>
-
-        <div class="text-[9px] font-bold text-amber-900 text-right">
-          💡 데이터 상자는 가만히 있고 위/아래로 꺾이는 link(next) 곡선 화살표만 교체됩니다!
-        </div>
-      </div>
-
-      <!-- GARBAGE ZONE & POINTER LINK CONTROLLER -->
-      <div class="bg-[#fffbef] rounded-2xl p-2.5 sticker-card flex-1 flex flex-col justify-between min-h-0">
-        
-        <!-- GARBAGE TRACK HEADER -->
-        <div class="flex justify-between items-center mb-1 shrink-0">
-          <span class="text-xs font-jua text-stone-800 bg-stone-200 px-2.5 py-0.5 rounded-lg border border-stone-950">
-            🗑️ 버려진 구역 (Garbage Zone - 비활성화)
-          </span>
-          <span class="text-[10px] font-bold text-stone-600">
-            ※ 링크가 새로 연결된 노드는 [✨ 연결가능] 버튼을 눌러 올리세요.
-          </span>
-        </div>
-
-        <!-- GARBAGE TRACK CONTAINER -->
-        <div id="garbage-track" class="bg-stone-200/70 border-2 border-dashed border-stone-400 rounded-xl p-1.5 min-h-[75px] flex items-center justify-start gap-2 overflow-x-auto shrink-0 mb-1">
-          <!-- Rendered dynamically -->
-        </div>
-
-        <hr class="border-amber-900/20 my-1 shrink-0">
-
-        <!-- LINK DROPDOWN CONTROLLER LIST -->
-        <div class="flex-1 flex flex-col justify-between min-h-0">
-          <div class="flex justify-between items-center mb-1 shrink-0">
-            <span class="text-xs font-jua text-amber-950 bg-purple-200 px-2.5 py-0.5 rounded-lg border border-purple-950">
-              ⚙️ 각 노드의 다음(link) 번호 고치기
-            </span>
-            <span id="controller-lock-status" class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-400">
-              🔓 수정 가능 상태
-            </span>
-          </div>
-
-          <!-- 5 LINK DROPDOWN ROWS -->
-          <div id="controller-list" class="flex-1 space-y-1 overflow-y-auto pr-1"></div>
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- MODAL NOTIFICATION -->
-  <div id="game-modal" class="hidden fixed inset-0 bg-amber-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div id="modal-card" class="bg-amber-100 border-4 border-amber-950 rounded-3xl p-5 max-w-sm w-full text-center shadow-[6px_6px_0px_#2d2211] space-y-3 animate-bounce-short">
-      <div id="modal-icon" class="text-4xl">🎉</div>
-      <h3 id="modal-title" class="text-lg font-jua text-amber-950">탐험 클리어!</h3>
-      <p id="modal-desc" class="text-xs font-bold text-amber-900 leading-relaxed whitespace-pre-line">
-        장애물을 무사히 우회하여 로봇이 전설의 보물상자에 도착했습니다.
-      </p>
-      <button id="modal-btn" onclick="closeModal()" class="w-full py-2 bg-amber-950 hover:bg-amber-900 text-amber-100 font-jua rounded-xl border-2 border-amber-950 shadow-md text-xs">
-        확인
-      </button>
-    </div>
+<section id="view-sim" hidden>
+ <div class="card sim">
+  <div>
+   <span class="badge">INTERACTIVE SIMULATOR</span>
+   <h2>가입 신청을 처리하며 회원 명단을 이어 봅시다!</h2>
+   <div class="mode-row"><div class="seg" role="group" aria-label="모드"><button type="button" id="mAuto" aria-pressed="true">자동 처리</button><button type="button" id="mManual" aria-pressed="false">직접 연결</button></div></div>
   </div>
+  <div class="simgrid">
+   <div class="left">
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div class="stagewrap" id="stageWrap"><svg id="stage" viewBox="0 0 640 394" role="img" aria-label="메모리 칸 위의 회원 노드와 링크"></svg><div class="editor" id="editor" hidden><input id="edIn" type="text" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="주소 입력"><button type="button" id="edOk">입력</button></div></div>
+    <div class="panel" id="panelManual" hidden>
+     <label class="chk"><input type="checkbox" id="showArr" checked> 화살표 보기</label>
+     <div class="grp"><span class="gl">검사</span><button type="button" class="btn b sm" id="bDone">완료</button></div>
+     <button type="button" class="btn p sm" id="bReset2">초기화</button>
+     <span></span>
+     <span class="hint">링크 칸이나 head 상자를 눌러 주소(101~112) 또는 None을 입력합니다.</span>
+     <span></span>
+    </div>
+    <div class="panel" id="panelAuto">
+     <div class="field app">📨 가입 신청자 <span class="row"><b id="appName"></b><button type="button" class="mini" id="bNext">새로운 신청자 확인</button></span></div>
+     <div class="grp"><span class="gl">허가</span><button type="button" class="btn b sm" id="bJoin"><code>club.join(신청자)</code></button></div>
+     <button type="button" class="btn p sm" id="bReset">초기화</button>
+     <label class="field mem" for="selName">👤 회원 선택 <select id="selName"></select></label>
+     <div class="grp"><span class="gl">탈퇴</span><button type="button" class="btn r sm" id="bLeave"><code>club.leave(회원)</code></button></div>
+     <span></span>
+     <label class="field qry" for="qName">🔍 회원 조회 <input id="qName" type="text" maxlength="8" placeholder="이름 입력" autocomplete="off"></label>
+     <div class="grp"><span class="gl">조회</span><button type="button" class="btn p sm" id="bFind"><code>club.find(이름)</code></button></div>
+     <span></span>
+    </div>
+   </div>
+   <div class="code">
+    <h4 id="nowTitle">방금 실행한 코드</h4>
+    <pre id="now"></pre>
+    <h4>지금 변수 상태</h4>
+    <pre id="vars"></pre>
+    <h4><span>전체 코드 (Colab에 붙여 넣으면 그대로 실행됩니다)</span><button type="button" class="copy" id="bCopy">코드 복사</button></h4>
+    <pre id="hist" class="hist"></pre>
+   </div>
+  </div>
+  <div class="missions" id="missionsManual" hidden>
+   <div class="mission"><h3>미션 1. 새 회원 연결하기</h3>
+    <ol><li><b>직접 연결</b>에서 새 회원의 자리를 생각하세요</li><li><b>새 회원의 링크</b>를 먼저 쓰고, 앞 회원의 링크를 바꾸세요</li><li><b>완료</b>!</li></ol>
+    <p>링크 칸 두 개에 어떤 주소를 썼습니까?</p></div>
+   <div class="mission"><h3>미션 2. 순서를 거꾸로 하면?</h3>
+    <ol><li>가운데로 들어오는 새 회원이 오면</li><li>이번에는 <b>앞 회원의 링크를 먼저</b> 바꾸세요</li><li>새 회원의 링크는 그대로 두고 <b>완료</b>!</li></ol>
+    <p>어느 노드가 길을 잃었습니까? 왜 그렇습니까?</p></div>
+   <div class="mission"><h3>미션 3. 화살표 없이 도전</h3>
+    <ol><li><b>화살표 보기</b>를 끄세요</li><li>주소 숫자만 보고 링크를 쓰세요</li><li><b>완료</b>를 눌러 따라가는 길을 확인!</li></ol>
+    <p>탈퇴 신청이 오면 어느 링크 하나만 바꾸면 됩니까?</p></div>
+  </div>
+  <div class="missions" id="missionsAuto">
+   <div class="mission"><h3>미션 1. 맨 앞으로 들어오는 회원</h3>
+    <ol><li><b>초기화</b> 후 <b>새로운 신청자 확인</b>을 누르세요</li><li>맨 앞에 들어갈 신청자가 올 때까지 다시 확인하세요</li><li>오면 <b>club.join(신청자)</b>로 허가!</li></ol>
+    <p>링크를 몇 번 따라갔습니까? 무엇이 새 회원을 가리키게 되었습니까?</p></div>
+   <div class="mission"><h3>미션 2. 가운데로 들어오는 회원</h3>
+    <ol><li><b>새로운 신청자 확인</b>을 누르세요</li><li>허가하기 전에, 어느 링크가 신청자를 가리켜야 할지 말해 보세요</li><li><b>club.join(신청자)</b>로 확인!</li></ol>
+    <p>바뀐 링크 숫자는 몇 개입니까? 다른 회원의 주소는 바뀌었습니까?</p></div>
+   <div class="mission"><h3>미션 3. 탈퇴하고 조회하기</h3>
+    <ol><li>가운데 회원 한 명을 누르고 <b>club.leave(회원)</b></li><li><b>회원 조회</b>에 그 이름을 넣고 <b>club.find(이름)</b></li></ol>
+    <p>링크를 몇 번 따라가고, 무엇을 출력했습니까?</p></div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="foot">동아리 명단으로 배우는 링크드 리스트</div>
+</div>
 
-  <!-- JAVASCRIPT GAME LOGIC -->
-  <script>
-    // INITIAL NODE STATES
-    // location: 'top' (Slot in upper chain) or 'bottom' (Garbage Zone)
-    const INITIAL_NODES = [
-      { id: 0, name: "출발지", icon: "🚩", link: -1, location: "top", bg: "bg-amber-200", border: "border-amber-950" },
-      { id: 1, name: "다이아몬드", icon: "💎", link: -1, location: "bottom", bg: "bg-blue-200", border: "border-blue-950" },
-      { id: 2, name: "사파이어", icon: "🔷", link: -1, location: "bottom", bg: "bg-purple-200", border: "border-purple-950" },
-      { id: 3, name: "황금 열쇠", icon: "🌟", link: -1, location: "bottom", bg: "bg-yellow-300", border: "border-amber-950" },
-      { id: 4, name: "보물상자", icon: "👑", link: -1, location: "bottom", bg: "bg-emerald-200", border: "border-emerald-950" }
-    ];
+<script>
+// ===== LOGIC START (화면과 무관한 순수 함수) =====
+const ALL = ['김연아', '박보검', '손흥민', '신세경', '아이유', '유재석', '황희찬'];
+const START = ['박보검', '손흥민', '유재석'];
+const CELLS = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]; // 메모리 칸 = 주소
+const Q = v => "'" + v + "'";
+const JB = {L:2, M:1, N:1, R:2, '0':1, '1':2, '3':1, '6':1, '7':2, '8':2};
+function bat(w){
+  w = String(w); const ch = w[w.length - 1], c = ch.charCodeAt(0);
+  if(c >= 0xAC00 && c <= 0xD7A3){ const t = (c - 0xAC00) % 28; return t === 0 ? 0 : (t === 8 ? 2 : 1); }
+  return JB[ch.toUpperCase()] || 0;
+}
+function jo(w, t){
+  const b = bat(w);
+  if(t === '을') return b ? '을' : '를';
+  if(t === '이') return b ? '이' : '가';
+  if(t === '은') return b ? '은' : '는';
+  return b === 1 ? '으로' : '로';
+}
 
-    let nodes = [];
-    let isAnimating = false;
+// 화면과 '코드 복사'가 함께 쓰는 코드
+const NODE_SRC = ['class Node:', '    def __init__(self, data):', '        self.data = data', '        self.next = None'];
+const CLUB_HEAD = ['class Club:', '    def __init__(self):', '        self.head = None'];
+const SRC = {
+  join: [
+    'def join(self, name):',
+    '    node = Node(name)',
+    '    if self.head is None or name < self.head.data:',
+    '        node.next = self.head',
+    '        self.head = node',
+    '        return',
+    '    prev = self.head',
+    '    while prev.next is not None and prev.next.data < name:',
+    '        prev = prev.next',
+    '    node.next = prev.next',
+    '    prev.next = node'],
+  leave: [
+    'def leave(self, name):',
+    '    if self.head is None:',
+    '        print(name, "님은 회원이 아닙니다")',
+    '        return',
+    '    if self.head.data == name:',
+    '        self.head = self.head.next',
+    '        return',
+    '    prev = self.head',
+    '    while prev.next is not None and prev.next.data != name:',
+    '        prev = prev.next',
+    '    if prev.next is None:',
+    '        print(name, "님은 회원이 아닙니다")',
+    '        return',
+    '    prev.next = prev.next.next'],
+  find: [
+    'def find(self, name):',
+    '    cur = self.head',
+    '    while cur is not None:',
+    '        if cur.data == name:',
+    '            return True',
+    '        cur = cur.next',
+    '    return False']
+};
+const METHODS = ['join', 'leave', 'find'];
+const CLASS_SRC = NODE_SRC.join('\n') + '\n\n' + CLUB_HEAD.join('\n') + '\n\n' + METHODS.map(k => SRC[k].map(x => '    ' + x).join('\n')).join('\n\n');
+const START_SRC = ['club = Club()'].concat(START.map(x => 'club.join(' + Q(x) + ')'));
+const PRINT_SAFE = '\n\n# head부터 따라가며 지금 명단을 출력 (최대 20번)\ncur = club.head\ncount = 0\nwhile cur is not None and count < 20:\n    print(cur.data, end=" → ")\n    cur = cur.next\n    count = count + 1\nprint(None if cur is None else "...")';
+const PRINT_SRC = '\n\n# head부터 따라가며 지금 명단을 출력\ncur = club.head\nwhile cur is not None:\n    print(cur.data, end=" → ")\n    cur = cur.next\nprint(None)';
 
-    function resetGame() {
-      nodes = JSON.parse(JSON.stringify(INITIAL_NODES));
-      isAnimating = false;
+// 연산: L은 연결 순서대로 놓인 이름 배열(가나다순), A는 이름 → 메모리 주소
+function opJoin(L, x, A){
+  let at = 0; while(at < L.length && L[at] < x) at++;
+  const nb = L.slice(); nb.splice(at, 0, x);
+  return {kind:'join', call:'club.join(' + Q(x) + ')', pre:L, nodes:nb, val:x, at:at, moves:at > 0 ? at - 1 : 0, A:A};
+}
+function opLeave(L, x, A){
+  const s = L.length, idx = L.indexOf(x), call = 'club.leave(' + Q(x) + ')';
+  if(idx < 0) return {kind:'leave', call:call, pre:L, nodes:L.slice(), val:x, at:-1, found:false, moves:s ? s - 1 : 0, out:x + ' 님은 회원이 아닙니다', A:A};
+  const nb = L.slice(); nb.splice(idx, 1);
+  return {kind:'leave', call:call, pre:L, nodes:nb, val:x, at:idx, found:true, moves:idx > 0 ? idx - 1 : 0, A:A};
+}
+function opFind(L, x, A){
+  const idx = L.indexOf(x), f = idx >= 0;
+  return {kind:'find', call:'print(club.find(' + Q(x) + '))', pre:L, nodes:L.slice(), val:x, at:idx, found:f, moves:f ? idx : L.length, out:f ? 'True' : 'False', A:A};
+}
 
-      const robot = document.getElementById("robot-marker");
-      if (robot) robot.classList.add("hidden");
-
-      updateAllUI();
+// 말풍선: 어디까지 링크를 따라갔는지 이름으로, 한 줄
+function msgOf(r){
+  const L = r.pre, s = L.length, mv = r.moves, x = r.val;
+  const qj = (w, t) => Q(w) + jo(w, t);
+  if(r.kind === 'join'){
+    if(!s) return ['빈 명단이라 ' + qj(x, '이') + ' 첫 회원이 되었습니다. head가 ' + qj(x, '을') + ' 가리킵니다.', 'good'];
+    if(r.at === 0) return [qj(x, '은') + ' ' + Q(L[0]) + '보다 앞에 위치해야 합니다. head가 ' + qj(x, '을') + ' 가리키게 했습니다.', 'good'];
+    const P = Q(L[r.at - 1]);
+    if(!mv) return ['head가 가리키는 ' + P + '의 링크가 ' + qj(x, '을') + ' 가리키게 했습니다.', 'good'];
+    return [P + '까지 링크를 ' + mv + '번 따라가서, ' + P + '의 링크가 ' + qj(x, '을') + ' 가리키게 했습니다.', 'warn'];
+  }
+  if(r.kind === 'leave'){
+    if(!r.found){
+      if(!s) return ['명단이 비어 있어서 ' + qj(x, '은') + ' 회원이 아닙니다.', 'warn'];
+      return [(mv ? '링크를 끝까지 ' + mv + '번 따라갔지만 ' : '') + qj(x, '은') + ' 회원이 아닙니다.', 'warn'];
     }
+    const who = qj(x, '이') + ' 탈퇴하여';
+    if(r.at === 0) return s === 1 ? [who + ' 이제 명단이 비었습니다.', 'good'] : ['맨 앞 ' + who + ' head가 ' + qj(L[1], '을') + ' 가리키게 했습니다.', 'good'];
+    const P = Q(L[r.at - 1]), last = r.at === s - 1, how = last ? '링크를 None으로 바꿨습니다.' : '건너뛰게 바꿨습니다.';
+    if(!mv) return [who + ', head가 가리키는 ' + P + '의 링크를 ' + (last ? 'None으로 바꿨습니다.' : '바꿔 건너뛰게 했습니다.'), 'good'];
+    return [who + ', ' + P + '까지 링크를 ' + mv + '번 따라가서 ' + how, 'warn'];
+  }
+  if(r.found) return r.at === 0 ? ['head가 가리키는 첫 회원이 ' + Q(x) + '입니다. True를 출력합니다.', 'good'] : ['head에서 링크를 ' + mv + '번 따라가 ' + qj(x, '을') + ' 찾았습니다. True를 출력합니다.', 'warn'];
+  return s ? ['링크를 끝까지 ' + mv + '번 따라갔지만 ' + qj(x, '은') + ' 없습니다. False를 출력합니다.', 'warn'] : ['명단이 비어 있어서 ' + qj(x, '은') + ' 없습니다. False를 출력합니다.', 'warn'];
+}
+function histLine(r){
+  const mv = r.moves, go = mv ? '링크 ' + mv + '번 따라감' : '';
+  let n;
+  if(r.kind === 'join') n = (r.A && r.A[r.val] ? r.A[r.val] + '번 칸, ' : '') + (!r.pre.length ? '첫 회원' : go || (r.at === 0 ? 'head가 가리킴' : Q(r.pre[r.at - 1]) + ' 뒤에 연결'));
+  else if(r.kind === 'leave') n = r.found ? (go || '건너뛰게 연결') : '회원 아님' + (go ? ', ' + go : '');
+  else n = r.out + (go ? ', ' + go : '');
+  return r.call + '   # ' + n;
+}
+// 방금 실행한 메서드: [코드 줄, 실행됨?, 주석]
+function rowsOf(r){
+  const L = r.pre, s = L.length, mv = r.moves, x = r.val, A = r.A || {};
+  const nm = j => (j >= 0 && j < s ? L[j] + '(' + (A[L[j]] || '') + ')' : 'None');
+  const TF = b => b ? 'True' : 'False', go = mv ? '링크 ' + mv + '번 따라감' : '반복 없음', NA = x + '(' + (A[x] || '') + ')';
+  let f, c;
+  if(r.kind === 'join'){
+    const e = !s, h = e || r.at === 0;
+    f = [1, 1, 1, h, h, h, !h, !h, !h && mv > 0, !h, !h];
+    c = ['', 'node = ' + NA, e ? 'head is None → True' : Q(x) + ' < ' + Q(L[0]) + ' → ' + TF(r.at === 0), x + '.next = ' + nm(0), 'head = ' + NA, '', 'prev = ' + nm(0), go, 'prev = ' + nm(r.at - 1), x + '.next = ' + nm(r.at), (L[r.at - 1] || '') + '.next = ' + NA];
+  } else if(r.kind === 'leave'){
+    const em = !s, hd = !em && r.at === 0, rest = !em && !hd, nf = rest && !r.found, ok = rest && r.found, pi = r.found ? r.at - 1 : s - 1;
+    f = [1, 1, em, em, !em, hd, hd, rest, rest, rest && mv > 0, rest, nf, nf, ok];
+    c = ['', TF(em), '', '', em ? '' : Q(L[0]) + ' == ' + Q(x) + ' → ' + TF(hd), 'head = ' + nm(1), '', 'prev = ' + nm(0), go, 'prev = ' + nm(pi), TF(nf), '', '', (L[pi] || '') + '.next = ' + nm(r.at + 1)];
+  } else {
+    f = [1, 1, 1, s > 0, r.found, mv > 0, !r.found];
+    c = ['', 'cur = ' + nm(0), r.found ? (mv ? go : '맨 앞에서 바로') : (s ? go : '반복 없음'), r.found ? Q(x) + ' == ' + Q(x) + ' → True' : '같은 이름 없음', '', 'cur = ' + nm(r.found ? r.at : s), ''];
+  }
+  return SRC[r.kind].map((t, k) => [t, !!f[k], c[k]]);
+}
+// ===== LOGIC END =====
 
-    // Get ordered array of node IDs reachable from Head (0)
-    function getReachableChain() {
-      const chain = [];
-      const visited = new Set();
-      let curr = 0;
+(function(){
+  const $ = id => document.getElementById(id);
+  const INK = '#3D1A05', RED = '#D92323', BLUE = '#2563EB', BROWN = '#7A3E12', MUTE = '#B08A4E';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-      while (curr !== -1 && curr !== undefined && curr < nodes.length) {
-        if (visited.has(curr)) break; // Prevent circular loop infinite loop
-        visited.add(curr);
-        chain.push(curr);
-        const node = nodes.find(n => n.id === curr);
-        if (!node) break;
-        curr = node.link;
+  /* ---------- 메모리 칸 그림: 슬라이드와 실습이 함께 씀 ---------- */
+  const NW = 70, NH = 56, NM = 32;
+  const T = (x, y, raw, o) => { o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.fs || 12) + '" font-weight="' + (o.fw || 700) + '" fill="' + (o.col || BROWN) + '"' + (o.mono ? ' class="mono"' : '') + '>' + raw + '</text>'; };
+  const tx = (x, y, t, o) => T(x, y, esc(t), o);
+  const MK = id => '<defs>' + [['k', INK], ['r', RED], ['b', BLUE]].map(m => '<marker id="' + id + m[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + m[1] + '"/></marker>').join('') + '</defs>';
+  const numTxt = (cx, cy, v, old, fs) => {
+    const now = '<tspan fill="' + (v === null ? RED : (old !== undefined ? RED : INK)) + '">' + (v === null ? 'None' : v) + '</tspan>';
+    return T(cx, cy, (old !== undefined ? '<tspan class="old">' + (old === null ? 'None' : old) + '</tspan> ' : '') + now, {fs:fs || 11.5, mono:true});
+  };
+  // 링크 화살표: 출발은 링크 칸(오른쪽·왼쪽·아래), 도착은 노드의 네 변 중 하나.
+  // 여러 길을 만들어 보고, 다른 노드를 지나지 않는 가장 짧은 길을 골라요.
+  function cubic(p0, d0, p3, d3){
+    const k = Math.max(30, 0.45*Math.hypot(p3[0] - p0[0], p3[1] - p0[1]));
+    return [p0, [p0[0] + d0[0]*k, p0[1] + d0[1]*k], [p3[0] - d3[0]*k, p3[1] - d3[1]*k], p3];
+  }
+  const at3 = (c, t) => { const u = 1 - t; return [u*u*u*c[0][0] + 3*u*u*t*c[1][0] + 3*u*t*t*c[2][0] + t*t*t*c[3][0], u*u*u*c[0][1] + 3*u*u*t*c[1][1] + 3*u*t*t*c[2][1] + t*t*t*c[3][1]]; };
+  const inR = (p, q, m) => p[0] > q.x - m && p[0] < q.x + q.w + m && p[1] > q.y - m && p[1] < q.y + q.h + m;
+  function route(starts, t, src, obs, B){
+    const T = {x:t.x, y:t.y, w:NW, h:NH};
+    const ends = [[[t.x + NW/2, t.y - 3], [0, 1]], [[t.x + NW/2, t.y + NH + 3], [0, -1]], [[t.x - 3, t.y + NH/2], [1, 0]], [[t.x + NW + 3, t.y + NH/2], [-1, 0]]];
+    let best = null;
+    starts.forEach(st => ends.forEach(en => {
+      const c = cubic(st[0], st[1], en[0], en[1]);
+      let hits = 0, len = 0, prev = c[0];
+      for(let i = 1; i <= 24; i++){
+        const tt = i/24, p = at3(c, tt);
+        len += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p;
+        obs.forEach(o => { if(o !== src && inR(p, o, 5)) hits++; });
+        if(B && !inR(p, B, 0)) hits += 2;
+        if(tt > 0.12 && tt < 0.88){ if(src && inR(p, src, 1)) hits++; if(inR(p, T, 1)) hits++; }
       }
-      return chain;
-    }
-
-    function updateAllUI() {
-      const reachable = getReachableChain();
-      const reachableSet = new Set(reachable);
-
-      // 1. Top nodes that lost head connection (Pending Disconnect)
-      const topDisconnectNodes = nodes.filter(n => n.location === 'top' && !reachableSet.has(n.id));
-
-      // 2. Garbage nodes that are now reachable from head (Pending Connect)
-      const bottomConnectableNodes = nodes.filter(n => n.location === 'bottom' && reachableSet.has(n.id));
-
-      const hasPendingActions = topDisconnectNodes.length > 0 || bottomConnectableNodes.length > 0;
-
-      renderTopSlots(reachableSet, topDisconnectNodes);
-      renderGarbageTrack(reachableSet, bottomConnectableNodes);
-      renderController(hasPendingActions);
-      renderMapSVG(reachable);
-      updateMapBadges();
-      updateWarningBar(hasPendingActions, topDisconnectNodes, bottomConnectableNodes);
-      updateCodeDisplay(reachable);
-
-      setTimeout(() => renderChainSVGCurves(reachable), 40);
-    }
-
-    function renderTopSlots(reachableSet, topDisconnectNodes) {
-      for (let i = 0; i <= 4; i++) {
-        const slotContainer = document.getElementById(`slot-container-${i}`);
-        if (!slotContainer) continue;
-        slotContainer.innerHTML = '';
-
-        const node = nodes.find(n => n.id === i);
-        if (!node) continue;
-
-        if (node.location === 'top') {
-          const isReachable = reachableSet.has(node.id);
-          const isDisconnected = topDisconnectNodes.some(n => n.id === node.id);
-
-          let bgClass = "bg-white border-amber-950";
-          if (isDisconnected) {
-            bgClass = "bg-red-50 border-red-500 shake-anim";
-          } else if (isReachable) {
-            bgClass = `${node.bg} ${node.border}`;
-          }
-
-          const card = document.createElement('div');
-          card.id = `top-node-card-${node.id}`;
-          card.className = `w-full ${bgClass} slot-card rounded-xl p-1.5 flex flex-col justify-between text-center relative shadow-sm ${isDisconnected ? 'border-dashed border-2' : 'border-2'}`;
-
-          card.innerHTML = `
-            <div class="bg-amber-300 border-b border-amber-950 text-[10px] font-mono font-black rounded-t-lg py-0.5 text-amber-950">
-              ${node.id}번 노드
-            </div>
-            <div class="py-1 flex flex-col items-center">
-              <span class="text-base">${node.icon}</span>
-              <span class="text-[10px] font-jua text-amber-950 leading-tight truncate">${node.name}</span>
-            </div>
-            <div class="bg-blue-100 border border-blue-300 rounded text-[9px] font-mono font-black text-blue-900 py-0.5">
-              link: ${node.link === -1 ? '-1(끝)' : node.link + '번'}
-            </div>
-          `;
-
-          if (isDisconnected) {
-            const btn = document.createElement('button');
-            btn.className = "mt-1 w-full bg-red-600 hover:bg-red-700 text-white text-[9px] font-bold py-0.5 rounded border border-red-950 shadow animate-bounce-short";
-            btn.innerHTML = `💥 끊어짐 (내리기)`;
-            btn.onclick = () => moveNodeLocation(node.id, 'bottom');
-            card.appendChild(btn);
-          }
-
-          slotContainer.appendChild(card);
-        } else {
-          // Empty slot placeholder
-          const placeholder = document.createElement('div');
-          placeholder.className = "w-full border-2 border-dashed border-amber-900/30 rounded-xl p-2 text-center text-[10px] font-bold text-amber-900/40 min-h-[95px] flex flex-col items-center justify-center bg-amber-50/50";
-          placeholder.innerHTML = `
-            <span class="text-xs opacity-40">🗑️</span>
-            <span>${i}번 노드</span>
-            <span class="text-[8px] opacity-50">(가비지 이동됨)</span>
-          `;
-          slotContainer.appendChild(placeholder);
-        }
-      }
-    }
-
-    function renderGarbageTrack(reachableSet, bottomConnectableNodes) {
-      const container = document.getElementById("garbage-track");
-      container.innerHTML = "";
-
-      const bottomNodes = nodes.filter(n => n.location === 'bottom');
-
-      if (bottomNodes.length === 0) {
-        container.innerHTML = `<span class="text-[10px] text-stone-500 font-bold px-2 py-1">✨ 모든 노드가 상단 체인에 정상 등록되었습니다!</span>`;
-        return;
-      }
-
-      bottomNodes.forEach(node => {
-        const isConnectable = bottomConnectableNodes.some(n => n.id === node.id);
-
-        const card = document.createElement('div');
-        card.className = `shrink-0 w-28 p-1.5 rounded-xl border-2 flex flex-col justify-between text-center relative transition-all ${
-          isConnectable 
-            ? 'bg-emerald-100 border-emerald-600 text-emerald-950 animate-pulse-glow' 
-            : 'bg-stone-300/60 border-dashed border-stone-500 text-stone-600 grayscale'
-        }`;
-
-        card.innerHTML = `
-          <div class="flex justify-between items-center border-b border-stone-400/50 pb-0.5 text-[9px] font-mono font-bold">
-            <span>${node.id}번 노드</span>
-            <span>가비지</span>
-          </div>
-          <div class="py-0.5 flex items-center justify-center gap-1">
-            <span class="text-sm">${node.icon}</span>
-            <span class="text-[10px] font-jua truncate">${node.name}</span>
-          </div>
-          <div class="text-[8px] font-mono font-bold text-stone-700 bg-stone-200/80 rounded py-0.2">
-            link: ${node.link === -1 ? '-1(끝)' : node.link + '번'}
-          </div>
-        `;
-
-        if (isConnectable) {
-          const btn = document.createElement('button');
-          btn.className = "mt-1 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-bold py-0.5 rounded border border-emerald-950 shadow animate-bounce-short";
-          btn.innerHTML = `✨ 연결가능 (올리기)`;
-          btn.onclick = () => moveNodeLocation(node.id, 'top');
-          card.appendChild(btn);
-        }
-
-        container.appendChild(card);
-      });
-    }
-
-    function moveNodeLocation(nodeId, targetLocation) {
-      const node = nodes.find(n => n.id === nodeId);
-      if (node) {
-        node.location = targetLocation;
-        updateAllUI();
-      }
-    }
-
-    function renderChainSVGCurves(reachable) {
-      const svgPaths = document.getElementById("svg-chain-paths");
-      if (!svgPaths) return;
-      svgPaths.innerHTML = '';
-
-      const wrapper = document.getElementById("chain-track-wrapper");
-      if (!wrapper) return;
-      const wrapperRect = wrapper.getBoundingClientRect();
-
-      for (let i = 0; i < reachable.length - 1; i++) {
-        const fromId = reachable[i];
-        const toId = reachable[i + 1];
-
-        const fromCard = document.getElementById(`top-node-card-${fromId}`);
-        const toCard = document.getElementById(`top-node-card-${toId}`);
-
-        if (fromCard && toCard) {
-          const r1 = fromCard.getBoundingClientRect();
-          const r2 = toCard.getBoundingClientRect();
-
-          const x1 = r1.left + r1.width / 2 - wrapperRect.left;
-          const x2 = r2.left + r2.width / 2 - wrapperRect.left;
-
-          const isForward = fromId < toId; // Forward jump vs Backward jump
-          const distance = Math.abs(fromId - toId);
-
-          let y1, y2, controlY;
-
-          if (isForward) {
-            // Arch UP above the cards
-            y1 = r1.top - wrapperRect.top + 4;
-            y2 = r2.top - wrapperRect.top + 4;
-            const archHeight = 20 + distance * 18;
-            controlY = Math.min(y1, y2) - archHeight;
-          } else {
-            // Arch DOWN below the cards
-            y1 = r1.bottom - wrapperRect.top - 4;
-            y2 = r2.bottom - wrapperRect.top - 4;
-            const archHeight = 20 + distance * 18;
-            controlY = Math.max(y1, y2) + archHeight;
-          }
-
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          const d = `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${controlY} ${x2} ${y2}`;
-          
-          path.setAttribute("d", d);
-          path.setAttribute("fill", "none");
-          path.setAttribute("stroke", "#2563eb");
-          path.setAttribute("stroke-width", "3");
-          path.setAttribute("marker-end", "url(#chain-arrow)");
-          path.setAttribute("class", "chain-svg-line");
-
-          svgPaths.appendChild(path);
-        }
-      }
-    }
-
-    function renderController(hasPendingActions) {
-      const container = document.getElementById("controller-list");
-      const lockStatus = document.getElementById("controller-lock-status");
-      if (!container || !lockStatus) return;
-
-      container.innerHTML = "";
-
-      if (hasPendingActions) {
-        lockStatus.className = "text-[10px] font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded border border-red-300 animate-pulse";
-        lockStatus.innerText = "🔒 수정 잠김 (노드 위치 정돈 필요)";
-      } else {
-        lockStatus.className = "text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-400";
-        lockStatus.innerText = "🔓 수정 가능 상태";
-      }
-
-      nodes.forEach(node => {
-        const row = document.createElement("div");
-        row.className = `flex items-center justify-between bg-white border border-amber-950/30 rounded-lg p-1 px-2.5 shadow-sm ${
-          hasPendingActions ? "opacity-50 pointer-events-none" : ""
-        }`;
-
-        let optionsHTML = `<option value="-1" ${node.link === -1 ? "selected" : ""}>-1 (끝 / Goal)</option>`;
-        nodes.forEach(target => {
-          if (target.id !== node.id) {
-            optionsHTML += `<option value="${target.id}" ${node.link === target.id ? "selected" : ""}>${target.id}번 (${target.name})</option>`;
-          }
-        });
-
-        row.innerHTML = `
-          <div class="flex items-center gap-1.5">
-            <span class="bg-amber-950 text-yellow-300 font-mono font-black text-[10px] px-1.5 py-0.2 rounded">${node.id}번</span>
-            <span class="text-xs">${node.icon}</span>
-            <span class="font-jua text-xs text-amber-950">${node.name}</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-[9px] font-mono font-bold text-purple-900">link:</span>
-            <select onchange="onLinkChange(${node.id}, this.value)" ${hasPendingActions ? "disabled" : ""} class="text-xs font-mono font-bold bg-purple-100 text-purple-950 border border-purple-950 rounded px-1.5 py-0.5 outline-none cursor-pointer">
-              ${optionsHTML}
-            </select>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function onLinkChange(nodeId, val) {
-      const newLink = parseInt(val, 10);
-      const node = nodes.find(n => n.id === nodeId);
-      if (node) {
-        node.link = newLink;
-        updateAllUI();
-      }
-    }
-
-    function updateWarningBar(hasPendingActions, topDisconnectNodes, bottomConnectableNodes) {
-      const warningBar = document.getElementById("unreachable-warning-bar");
-      const statusBadge = document.getElementById("chain-status-badge");
-      const msgText = document.getElementById("warning-msg-text");
-
-      if (!warningBar || !statusBadge || !msgText) return;
-
-      if (hasPendingActions) {
-        warningBar.classList.remove("hidden");
-        statusBadge.className = "text-[10px] font-bold text-red-900 bg-red-100 px-2 py-0.5 rounded-lg border border-red-950";
-        statusBadge.innerText = "⚠️ 위치 정돈 필요";
-
-        if (topDisconnectNodes.length > 0 && bottomConnectableNodes.length > 0) {
-          msgText.innerText = "상단의 [💥 끊어짐] 버튼과 하단의 [✨ 연결가능] 버튼을 눌러 위치를 정돈하세요!";
-        } else if (topDisconnectNodes.length > 0) {
-          msgText.innerText = "상단의 [💥 끊어짐] 버튼을 눌러 끊어진 노드를 가비지로 내리세요!";
-        } else {
-          msgText.innerText = "하단 가비지의 [✨ 연결가능] 버튼을 눌러 상단 체인으로 올리세요!";
-        }
-      } else {
-        warningBar.classList.add("hidden");
-        statusBadge.className = "text-[10px] font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-950";
-        statusBadge.innerText = "상태 정상";
-      }
-    }
-
-    function updateMapBadges() {
-      nodes.forEach(n => {
-        const el = document.getElementById(`map-link-${n.id}`);
-        if (el) {
-          el.innerText = n.link === -1 ? "link: -1" : `link: ${n.link}번`;
-        }
-      });
-    }
-
-    function updateCodeDisplay(reachable) {
-      const display = document.getElementById("code-chain-display");
-      if (!display) return;
-
-      if (reachable.length === 0) {
-        display.textContent = "head ➔ -1";
-        return;
-      }
-
-      const chainStr = reachable.map(id => {
-        const n = nodes.find(item => item.id === id);
-        return `[${n.id}번:${n.name}(link:${n.link})]`;
-      }).join(" ➔ ");
-
-      const lastNode = nodes.find(item => item.id === reachable[reachable.length - 1]);
-      display.textContent = `head(0번) ➔ ${chainStr}${lastNode.link === -1 ? ' ➔ -1' : ''}`;
-    }
-
-    function renderMapSVG(reachable) {
-      const svg = document.getElementById("svg-map-paths");
-      if (!svg) return;
-      svg.innerHTML = '';
-
-      const board = document.getElementById("map-board-wrapper");
-      if (!board) return;
-      const rect = board.getBoundingClientRect();
-
-      for (let i = 0; i < reachable.length - 1; i++) {
-        const fromId = reachable[i];
-        const toId = reachable[i + 1];
-
-        const fromEl = document.getElementById(`map-node-${fromId}`);
-        const toEl = document.getElementById(`map-node-${toId}`);
-
-        if (fromEl && toEl) {
-          const r1 = fromEl.getBoundingClientRect();
-          const r2 = toEl.getBoundingClientRect();
-
-          const x1 = r1.left + r1.width / 2 - rect.left;
-          const y1 = r1.top + r1.height / 2 - rect.top;
-          const x2 = r2.left + r2.width / 2 - rect.left;
-          const y2 = r2.top + r2.height / 2 - rect.top;
-
-          const isBlocked = (fromId === 0 && toId === 4) || (fromId === 1 && toId === 4);
-
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "line");
-          path.setAttribute("x1", x1);
-          path.setAttribute("y1", y1);
-          path.setAttribute("x2", x2);
-          path.setAttribute("y2", y2);
-          path.setAttribute("stroke", isBlocked ? "#dc2626" : "#2563eb");
-          path.setAttribute("stroke-width", "3");
-          if (isBlocked) {
-            path.setAttribute("stroke-dasharray", "5,5");
-          }
-          path.setAttribute("marker-end", isBlocked ? "url(#arrow-blocked)" : "url(#arrow-map)");
-
-          svg.appendChild(path);
-        }
-      }
-    }
-
-    function runTraversal() {
-      if (isAnimating) return;
-
-      const reachable = getReachableChain();
-      const topDisconnectNodes = nodes.filter(n => n.location === 'top' && !reachable.includes(n.id));
-      const bottomConnectableNodes = nodes.filter(n => n.location === 'bottom' && reachable.includes(n.id));
-
-      if (topDisconnectNodes.length > 0 || bottomConnectableNodes.length > 0) {
-        showModal("⚠️ 탐험 불가", "노드의 위치 정돈이 끝나지 않았습니다! [💥 끊어짐] 또는 [✨ 연결가능] 버튼을 먼저 누르세요.", "❌", true);
-        return;
-      }
-
-      const robot = document.getElementById("robot-marker");
-      const board = document.getElementById("map-board-wrapper");
-      if (!robot || !board) return;
-
-      const rect = board.getBoundingClientRect();
-
-      robot.classList.remove("hidden");
-      isAnimating = true;
-
-      let step = 0;
-
-      function moveStep() {
-        if (step >= reachable.length) {
-          const lastNodeId = reachable[reachable.length - 1];
-          const lastNode = nodes.find(n => n.id === lastNodeId);
-
-          if (lastNodeId === 4 && lastNode.link === -1 && reachable.length === 5) {
-            showModal("🎉 탐험 미션 클리어!", "축하합니다! 철봉 공식에 따라 장애물(바위, 몬스터)을 피하고 모든 보물(다이아, 사파이어, 황금열쇠)을 수집하여 목적지 [4번 보물상자(link = -1)]에 도달했습니다!", "🏆", false);
-          } else if (lastNodeId === 4 && lastNode.link === -1) {
-            showModal("⚠️ 보물 수집 미완성!", "목적지에는 들어왔지만 일부 보물 노드를 빠뜨렸습니다. 5개 노드를 순서대로 모두 거쳐 가도록 연결을 수정하세요!", "💎", true);
-          } else if (lastNodeId !== 4) {
-            showModal("💥 탐험 실패", "로봇이 목적지(4번 보물상자)에 도착하지 못하고 길 도중에 멈췄습니다. 다음(link) 번호를 고치세요!", "🧱", true);
-          } else {
-            showModal("⚠️ 끝 표시 누락", "4번 노드에 도착했지만 link가 -1(끝)로 설정되지 않아 체인이 끝나지 않았습니다!", "❓", true);
-          }
-
-          isAnimating = false;
-          return;
-        }
-
-        const currId = reachable[step];
-
-        // Obstacle Collision Check
-        if (step > 0) {
-          const prevId = reachable[step - 1];
-          if (prevId === 0 && currId === 4) {
-            showModal("💥 장애물 충돌!", "0번 출발지에서 4번 보물상자로 직접 가다가 [🪨 거대한 바위]에 부딪혔습니다! 1번, 2번, 3번 노드를 경유하도록 우회하세요.", "🪨", true);
-            isAnimating = false;
-            return;
-          }
-          if (prevId === 1 && currId === 4) {
-            showModal("💥 장애물 충돌!", "1번 다이아몬드에서 4번 보물상자로 직접 가다가 [👾 무서운 몬스터]를 만났습니다! 2번과 3번 노드로 우회하세요.", "👾", true);
-            isAnimating = false;
-            return;
-          }
-        }
-
-        const targetEl = document.getElementById(`map-node-${currId}`);
-        if (targetEl) {
-          const r = targetEl.getBoundingClientRect();
-          const x = r.left + r.width / 2 - rect.left;
-          const y = r.top - rect.top - 12;
-
-          robot.style.left = `${x}px`;
-          robot.style.top = `${y}px`;
-        }
-
-        step++;
-        setTimeout(moveStep, 750);
-      }
-
-      moveStep();
-    }
-
-    // Modal Control
-    function showModal(title, desc, icon = "🎉", isError = false) {
-      const card = document.getElementById("modal-card");
-      const modalTitle = document.getElementById("modal-title");
-      const modalDesc = document.getElementById("modal-desc");
-      const modalIcon = document.getElementById("modal-icon");
-
-      if (!card || !modalTitle || !modalDesc || !modalIcon) return;
-
-      modalIcon.textContent = icon;
-      modalTitle.textContent = title;
-      modalDesc.innerText = desc;
-
-      if (isError) {
-        card.className = "bg-red-100 border-4 border-red-600 rounded-3xl p-5 max-w-sm w-full text-center shadow-[6px_6px_0px_#991b1b] space-y-3 animate-shake";
-        modalTitle.className = "text-lg font-jua text-red-950";
-        modalDesc.className = "text-xs font-bold text-red-900 leading-relaxed whitespace-pre-line";
-      } else {
-        card.className = "bg-amber-100 border-4 border-amber-950 rounded-3xl p-5 max-w-sm w-full text-center shadow-[6px_6px_0px_#2d2211] space-y-3 animate-bounce-short";
-        modalTitle.className = "text-lg font-jua text-amber-950";
-        modalDesc.className = "text-xs font-bold text-amber-900 leading-relaxed whitespace-pre-line";
-      }
-
-      document.getElementById("game-modal").classList.remove("hidden");
-    }
-
-    function closeModal() {
-      document.getElementById("game-modal").classList.add("hidden");
-    }
-
-    window.addEventListener('resize', () => {
-      const reachable = getReachableChain();
-      renderMapSVG(reachable);
-      renderChainSVGCurves(reachable);
+      const cost = hits*1000 + len;
+      if(!best || cost < best.cost) best = {cost:cost, c:c};
+    }));
+    const c = best.c, f = v => v.toFixed(1), m = at3(c, 0.5);
+    return {d:'M' + f(c[0][0]) + ' ' + f(c[0][1]) + 'C' + f(c[1][0]) + ' ' + f(c[1][1]) + ' ' + f(c[2][0]) + ' ' + f(c[2][1]) + ' ' + f(c[3][0]) + ' ' + f(c[3][1]), mid:m};
+  }
+  const autoPill = (x, y, id) => '<path d="M' + (x + 1) + ' ' + y + 'L' + (x + 9) + ' ' + y + '" class="ar r" marker-end="url(#' + id + 'r)" style="stroke-width:2.4"/>' +
+    '<rect x="' + (x + 11) + '" y="' + (y - 9) + '" width="34" height="18" rx="9" fill="#FFE0E0" stroke="#D92323" stroke-width="1.6"/>' + T(x + 28, y + 4, 'None', {fs:10, fw:900, col:'#D92323', mono:true});
+  const pth = (d, cls, id, mk) => '<path d="' + d + '" class="ar ' + cls + '"' + (mk ? ' marker-end="url(#' + id + mk + ')"' : '') + '/>';
+  const grp = (cls, d, inner) => '<g class="' + cls + '" style="--d:' + d + 's">' + inner + '</g>';
+  const tag = (cx, y, t, col) => { const w = t.length*12 + 14; return '<rect x="' + (cx - w/2) + '" y="' + y + '" width="' + w + '" height="17" rx="8.5" fill="' + col + '"/>' + tx(cx, y + 12.5, t, {fs:10.5, fw:900, col:'#fff'}); };
+
+  // cfg: 칸 배치. A: 이름 → 주소. L: 지금 명단. r: 방금 한 일(없으면 평소 모습)
+  function scene(cfg, L, r, A, id, pick){
+    const cell = a => { const i = CELLS.indexOf(a), c = i % cfg.cols, w = Math.floor(i / cfg.cols); return {x:cfg.gx + c*cfg.cw, y:cfg.gy + w*cfg.ch}; };
+    const pos = n => { const c = cell(A[n]); return {x:c.x + (cfg.cw - NW)/2, y:c.y + cfg.ch - NH - 8}; };
+    const pre = r ? r.pre : L, post = r ? r.nodes : L, mv = r ? r.moves : 0;
+
+    const gone = r && r.kind === 'leave' && r.found ? r.val : null;
+    const draw = gone ? pre : post;
+    const H = {x:cfg.gx + 40, y:cfg.hy, w:78, h:24};
+    const rects = {};
+    draw.forEach(n => { const p = pos(n); rects[n] = {x:p.x, y:p.y, w:NW, h:NH}; });
+    const obs = Object.values(rects).concat([H]);
+    const B = {x:cfg.gx - 4, y:cfg.hy - 2, w:cfg.cols*cfg.cw + 8, h:cfg.gy + cfg.rows*cfg.ch - cfg.hy + 6};
+    const findR = t => obs.find(o => o.x === t.x && o.y === t.y);
+    const link = (a, b) => { const s0 = rects[a], t = pos(b), tr = findR(t);
+      const o2 = obs.filter(o => o !== tr);
+      return route([[[s0.x + NW, s0.y + NM + 12], [1, 0]], [[s0.x, s0.y + NM + 12], [-1, 0]], [[s0.x + NW/2, s0.y + NH], [0, 1]]], t, s0, o2, B); };
+    const headLink = t => { const tr = findR(t); return route([[[H.x + H.w, H.y + H.h/2], [1, 0]], [[H.x + H.w/2, H.y + H.h], [0, 1]]], t, H, obs.filter(o => o !== tr), B); };
+    let s = MK(id), cells = '', arrows = '', over = '', nodes = '', tags = '';
+    // 메모리 칸
+    CELLS.slice(0, cfg.cols*cfg.rows).forEach(a => {
+      const c = cell(a), used = draw.some(n => A[n] === a);
+      cells += '<rect class="cell" x="' + c.x + '" y="' + c.y + '" width="' + cfg.cw + '" height="' + cfg.ch + '"/>' + tx(c.x + 6, c.y + 14, String(a), {fs:11, mono:true, col:used ? BROWN : MUTE, a:'start'});
     });
+    // 링크 숫자 (바뀐 링크는 옛 숫자에 줄을 긋고 새 숫자를 빨갛게)
+    const nextOf = {}, oldOf = {};
+    post.forEach((n, j) => nextOf[n] = j < post.length - 1 ? A[post[j + 1]] : null);
+    if(gone){ const i = pre.indexOf(gone); nextOf[gone] = i < pre.length - 1 ? A[pre[i + 1]] : null; }
+    let head = {v:post.length ? A[post[0]] : null, old:undefined};
+    const chg = {}, hopE = {};
+    if(r && r.kind === 'join' && pre.length){
+      const at = r.at;
+      if(at === 0){ head.old = A[pre[0]]; chg.head = true; } else { oldOf[pre[at - 1]] = at < pre.length ? A[pre[at]] : null; chg[pre[at - 1]] = true; tags += tag(pos(pre[at - 1]).x + NW/2, pos(pre[at - 1]).y - 20, 'prev', BLUE); }
+      chg[r.val] = true;
+      const cut = at === 0 ? ['head', pre[0]] : (at < pre.length ? [pre[at - 1], pre[at]] : null);
+      if(cut) over += cutPath(cut[0], cut[1]);
+    }
+    if(r && r.kind === 'join' && !pre.length) chg.head = true;
+    if(gone){
+      const at = r.at;
+      if(at === 0){ head.old = A[gone]; if(post.length) chg.head = true; over += cutPath('head', gone); }
+      else { oldOf[pre[at - 1]] = A[gone]; chg[pre[at - 1]] = true; over += cutPath(pre[at - 1], gone); tags += tag(pos(pre[at - 1]).x + NW/2, pos(pre[at - 1]).y - 20, 'prev', BLUE); }
+      if(at < pre.length - 1) over += cutPath(gone, pre[at + 1]);
+      tags += tag(pos(gone).x + NW/2, pos(gone).y - 20, '탈퇴', '#8A7A63');
+    }
+    if(r && r.kind === 'find' && r.found) tags += tag(pos(r.val).x + NW/2, pos(r.val).y - 20, '찾았다!', BLUE);
+    if(r && r.kind === 'join') tags += tag(pos(r.val).x + NW/2, pos(r.val).y - 20, '새 회원', RED);
+    for(let e = 0; e < mv; e++) hopE[e] = true;
+    function cutPath(a, b){
+      const p = a === 'head' ? headLink(pos(b)) : link(a, b);
+      return grp('chg', 0, pth(p.d, 'cut', id, '') + tx(p.mid[0], p.mid[1] + 5, '✕', {fs:15, fw:900, col:RED}));
+    }
+    // head 상자 (메모리 칸 바깥의 변수)
+    s += tx(cfg.gx, H.y + 16, 'head', {fs:12, mono:true, col:BLUE, a:'start'});
+    s += '<rect x="' + H.x + '" y="' + H.y + '" width="' + H.w + '" height="' + H.h + '" rx="6" fill="' + (chg.head ? '#FFE0E0' : '#DBEAFE') + '" stroke="' + (chg.head ? RED : BLUE) + '" stroke-width="2"/>' + numTxt(H.x + H.w/2, H.y + 16.5, head.v, head.old, 12);
+    // 링크 화살표 (지금 명단 기준)
+    if(post.length){ const p = headLink(pos(post[0])); arrows += chg.head ? grp('chg', mv*0.3, pth(p.d, 'r', id, 'r')) : pth(p.d, 'b', id, 'b'); }
+    for(let j = 0; j < post.length - 1; j++){
+      const a = post[j], b = post[j + 1], p = link(a, b);
+      const isChg = (chg[a] && (r.kind === 'leave' || b === r.val || a === r.val));
+      if(isChg) arrows += grp('chg', mv*0.3, pth(p.d, 'r', id, 'r'));
+      else { arrows += pth(p.d, 'k', id, 'k'); if(hopE[j]) arrows += grp('hop', j*0.3, pth(p.d, 'b', id, 'b')); }
+    }
+    // 노드
+    draw.forEach(n => {
+      const p = pos(n);
+      let cls = '';
+      if(n === gone) cls = 'gone';
+      else if(r && r.kind === 'join' && n === r.val) cls = 'new pop';
+      else if(r && r.kind === 'find' && r.found && n === r.val) cls = 'find';
+      else if(pick && n === pick) cls = 'pick';
+      nodes += '<g class="nd ' + cls + '" style="--d:' + (mv*0.3) + 's" data-n="' + esc(n) + '" role="button" aria-label="' + esc(n) + '">' +
+        '<rect class="bx" x="' + p.x + '" y="' + p.y + '" width="' + NW + '" height="' + NH + '" rx="8"/>' +
+        '<rect class="lk" x="' + (p.x + 1.2) + '" y="' + (p.y + NM) + '" width="' + (NW - 2.4) + '" height="' + (NH - NM - 1.2) + '" rx="6"/>' +
+        '<line class="dv" x1="' + p.x + '" y1="' + (p.y + NM) + '" x2="' + (p.x + NW) + '" y2="' + (p.y + NM) + '"/>' +
+        tx(p.x + NW/2, p.y + 22, n, {fs:14, fw:900, col:INK}) + numTxt(p.x + NW/2, p.y + 48, nextOf[n], oldOf[n]) + '</g>';
+    });
+    // 순서 한 줄
+    // 순서 한 줄 (길면 두 줄로)
+    const parts = ['<tspan fill="' + BLUE + '">head</tspan>'].concat(post.map(n => '<tspan fill="' + (r && r.kind === 'join' && n === r.val ? RED : INK) + '">' + esc(n) + '(' + A[n] + ')</tspan>'), ['<tspan fill="' + RED + '">None</tspan>']);
+    // 글자 폭을 어림해서 판 너비를 넘으면 다음 줄로
+    const plain = ['head'].concat(post.map(n => n + '(' + A[n] + ')'), ['None']);
+    const wOf = t => [...t].reduce((w, ch) => w + (/[가-힣]/.test(ch) ? 1 : 0.62)*cfg.lfs, 0);
+    const maxW = cfg.cols*cfg.cw, lines = [];
+    let cur = [], w = 0;
+    parts.forEach((pt, i) => { const add = wOf(plain[i] + ' → '); if(cur.length && w + add > maxW){ lines.push(cur.join(' → ') + ' →'); cur = []; w = 0; } cur.push(pt); w += add; });
+    lines.push(cur.join(' → '));
+    let pills = '';
+    if(cfg.pill && post.length){ const ln = post[post.length - 1], lp = pos(ln); if(ln !== gone) pills += autoPill(lp.x + NW, lp.y + NM + 12, id); }
+    if(cfg.pill && !post.length) pills += autoPill(H.x + H.w, H.y + H.h/2, id);
+    s += cells + arrows + over + nodes + pills + tags;
+    lines.forEach((t, k) => s += '<text x="' + cfg.gx + '" y="' + (cfg.ly + k*(cfg.lfs + 5)) + '" font-size="' + cfg.lfs + '" font-weight="900" fill="' + INK + '">' + t + '</text>');
+    return s;
+  }
 
-    window.onload = resetGame;
-  </script>
+  // 슬라이드: 같은 그림, 3×2칸, 정해진 예시 주소
+  const SCFG = {cols:3, rows:2, cw:112, ch:92, gx:8, gy:46, hy:10, ly:250, lfs:11.5, per:4};
+  const SA = {'박보검':105, '손흥민':101, '유재석':106, '신세경':103};
+  const art = (r, id) => '<svg viewBox="0 0 352 272" role="img" aria-label="메모리 칸 위의 회원 노드 그림">' + scene(SCFG, START, r, SA, id) + '</svg>';
+  $('art1').innerHTML = art(null, 'a1');
+  $('art2').innerHTML = art(opJoin(START, '신세경', SA), 'a2');
+  $('art3').innerHTML = art(opLeave(START, '손흥민', SA), 'a3');
+
+  /* ---------- 탭 ---------- */
+  const tabs = {slides:$('tab-slides'), sim:$('tab-sim')}, views = {slides:$('view-slides'), sim:$('view-sim')};
+  function showTab(n, fromHash){
+    for(const k in tabs){ tabs[k].setAttribute('aria-selected', k === n ? 'true' : 'false'); views[k].hidden = k !== n; }
+    if(!fromHash){ try{ history.replaceState(null, '', '#' + n); }catch(e){} }
+  }
+  tabs.slides.onclick = () => showTab('slides');
+  tabs.sim.onclick = () => showTab('sim');
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(h === 'sim' || h === 'slides') showTab(h, true); });
+
+  /* ---------- 실습 ---------- */
+  const CFG = {cols:4, rows:3, cw:150, ch:96, gx:20, gy:52, hy:12, ly:366, lfs:13.5, per:5, pill:true};
+  const rnd = a => a[Math.floor(Math.random()*a.length)];
+  const freeCell = A => rnd(CELLS.filter(c => !Object.values(A).includes(c)));
+  function fresh(){
+    const A = {};
+    START.forEach(n => A[n] = freeCell(A));
+    return {nodes:START.slice(), A:A, app:null, member:START[0], last:null, live:false, anim:false, hist:[]};
+  }
+  let st = fresh();
+  const setMsg = (t, k) => { const m = $('msg'); m.className = 'msg' + (k ? ' ' + k : ''); m.textContent = t; };
+  // 선택·안내로 말풍선이 바뀔 때: 그림 위 표시와 코드 강조를 함께 지움 (끊긴 링크도 사라짐)
+  function calm(){ st.live = false; st.anim = false; }
+
+  function renderStage(){
+    const l = st.live ? st.last : null, an = st.anim;
+    st.anim = false;
+    const svg = $('stage');
+    svg.classList.toggle('anim', an);
+    svg.innerHTML = scene(CFG, st.nodes, l, l ? l.A : st.A, 'm', st.member);
+  }
+  const paint = s => esc(s).replace(/self\./g, '<span class="sf">self.</span>').replace(/\bhead\b/g, '<span class="vh">head</span>')
+    .replace(/\bcur\b/g, '<span class="vc">cur</span>').replace(/\bprev\b/g, '<span class="vp">prev</span>').replace(/\bnode\b/g, '<span class="vn">node</span>');
+  const cmt = s => esc(s).replace(/\b(True|False)\b/g, '<span class="t">$1</span>');
+  // 코드 칸: 클래스 두 개와 메서드 세 개가 늘 보이고, 방금 실행한 메서드만 펼침
+  function renderCode(){
+    const l = st.last, live = st.live, open = l ? l.kind : null;
+    const line = (t, cls, c) => '<span class="l' + (cls ? ' ' + cls : '') + '">' + paint(t) + (c ? '<span class="c">   # ' + cmt(c) + '</span>' : '') + '</span>';
+    let h = '';
+    if(l){
+      h += line(l.call, live ? 'on' : '') ;
+      if(live && l.out) h += '<span class="l out">' + esc(l.out) + '</span>';
+      h += '<span class="l"> </span>';
+    }
+    const dim = live ? 'off' : '';
+    const nodeOn = live && l.kind === 'join';
+    NODE_SRC.forEach((t, k) => h += line(t, nodeOn ? (k ? 'on' : 'on') : dim));
+    h += '<span class="l"> </span>';
+    CLUB_HEAD.forEach(t => h += line(t, dim));
+    METHODS.forEach(m => {
+      if(m === open){
+        rowsOf(l).forEach(x => h += line('    ' + x[0], live ? (x[1] ? 'on' : 'off') : '', live && x[1] ? x[2] : ''));
+      } else h += line('    ' + SRC[m][0] + ' ...', 'fold' + (live ? ' off' : ''));
+    });
+    $('now').innerHTML = h;
+    $('nowTitle').textContent = l ? '방금 실행한 코드' : '클래스 코드 (버튼을 누르면 실행한 메서드가 펼쳐집니다)';
+    const L = st.nodes, A = st.A;
+    let v = 'club.<span class="vh">head</span> = ' + (L.length ? A[L[0]] + ' (' + esc(L[0]) + ')' : 'None');
+    L.forEach((k, j) => { v += '\n' + A[k] + ' ' + esc(k) + ' → next = ' + (j < L.length - 1 ? A[L[j + 1]] + ' (' + esc(L[j + 1]) + ')' : 'None'); });
+    $('vars').innerHTML = v;
+    const hp = $('hist');
+    hp.textContent = '# class Node, class Club 정의는\n# 복사할 때 들어갑니다\n\n' + START_SRC.join('\n') + '\n' + (st.hist.length ? st.hist.join('\n') : '# 버튼을 누르면 여기에 쌓입니다');
+    hp.scrollTop = hp.scrollHeight;
+  }
+  function renderPanel(){
+    const a = $('appName');
+    a.textContent = st.app || '확인을 눌러 주세요';
+    a.className = st.app ? '' : 'none';
+    const sel = $('selName');
+    sel.innerHTML = st.nodes.length ? st.nodes.map(n => '<option value="' + n + '">' + n + '</option>').join('') : '<option value="">회원 없음</option>';
+    if(st.nodes.indexOf(st.member) < 0) st.member = st.nodes[0] || null;
+    sel.value = st.member || '';
+  }
+  function render(){ renderPanel(); renderStage(); renderCode(); }
+
+  function run(r){
+    st.last = r; st.live = true; st.anim = true;
+    st.nodes = r.nodes;
+    if(r.kind === 'join'){ st.A = r.A; st.app = null; }
+    if(r.kind === 'leave' && r.found){ const A = Object.assign({}, st.A); delete A[r.val]; st.A = A; }
+    st.hist.push(histLine(r));
+    render();
+    const mm = msgOf(r); setMsg(mm[0], mm[1]);
+  }
+  $('bNext').onclick = () => {
+    const pool = ALL.filter(n => st.nodes.indexOf(n) < 0 && n !== st.app);
+    const pool2 = pool.length ? pool : ALL.filter(n => st.nodes.indexOf(n) < 0);
+    calm();
+    if(!pool2.length){ st.app = null; render(); setMsg('모든 사람이 이미 회원입니다.', 'warn'); return; }
+    st.app = rnd(pool2); render();
+    setMsg(Q(st.app) + jo(st.app, '이') + ' 가입을 신청했습니다. 어느 링크가 ' + Q(st.app) + jo(st.app, '을') + ' 가리켜야 할까요?', '');
+  };
+  $('bJoin').onclick = () => {
+    if(!st.app){ calm(); render(); setMsg('새로운 신청자를 확인하고, 허가하세요.', 'warn'); return; }
+    const A = Object.assign({}, st.A); A[st.app] = freeCell(st.A);
+    run(opJoin(st.nodes, st.app, A));
+  };
+  $('bLeave').onclick = () => {
+    if(!st.member){ calm(); render(); setMsg('탈퇴할 회원이 없습니다.', 'warn'); return; }
+    run(opLeave(st.nodes, st.member, st.A));
+  };
+  $('bFind').onclick = () => {
+    const q = $('qName').value.replace(/['"\\]/g, '').trim();
+    if(!q){ calm(); render(); setMsg('조회할 이름을 먼저 입력해야 합니다.', 'warn'); return; }
+    run(opFind(st.nodes, q, st.A));
+  };
+  $('qName').addEventListener('keydown', e => { if(e.key === 'Enter') $('bFind').click(); });
+  $('selName').onchange = e => { st.member = e.target.value; renderStage(); };
+  const START_MSG = '새로운 신청자를 확인하고, 허가하세요.';
+  $('bReset').onclick = () => { st = fresh(); $('qName').value = ''; render(); setMsg(START_MSG, ''); };
+  $('stage').addEventListener('click', e => {
+    if(mode !== 'auto') return;
+    const g = e.target.closest('.nd'); if(!g) return;
+    const n = g.getAttribute('data-n'); if(st.nodes.indexOf(n) < 0) return;
+    st.member = n; $('qName').value = n; calm(); render();
+    setMsg(Q(n) + jo(n, '을') + ' 선택했습니다. 탈퇴나 조회를 할 수 있습니다.', '');
+  });
+  $('bCopy').onclick = () => {
+    const txt = mode === 'manual' ? CLASS_SRC + '\n\n' + ms.setup.join('\n') + (ms.hist.length ? '\n' + ms.hist.join('\n') : '') + PRINT_SAFE
+      : CLASS_SRC + '\n\n' + START_SRC.join('\n') + (st.hist.length ? '\n' + st.hist.join('\n') : '') + PRINT_SRC;
+    const done = () => { $('bCopy').textContent = '복사했습니다!'; setTimeout(() => $('bCopy').textContent = '코드 복사', 1400); };
+    function fallback(){
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){} ta.remove();
+    }
+    try{ navigator.clipboard.writeText(txt).then(done, fallback); }catch(e){ fallback(); }
+  };
+
+  /* ---------- 직접 연결 모드: 학생이 주소를 써서 링크를 잇고, 완료를 누르면 검사 ---------- */
+  let mode = 'auto', ms = null, chkTimer = null;
+  const byAddrOf = A => { const m = {}; Object.keys(A).forEach(n => m[A[n]] = n); return m; };
+  function mFresh(){
+    const A = {}; START.forEach(n => A[n] = freeCell(A));
+    const links = {}; START.forEach((n, j) => links[n] = j < START.length - 1 ? A[START[j + 1]] : null);
+    const setup = START.map(n => n + " = Node('" + n + "')   # " + A[n] + '번 칸')
+      .concat(['club = Club()', 'club.head = ' + START[0]], START.slice(0, -1).map((n, j) => n + '.next = ' + START[j + 1]));
+    return {A:A, links:links, head:A[START[0]], members:START.slice(), task:null, check:null, anim:false, hist:[], setup:setup, last:-1, solved:false};
+  }
+  function newTask(){
+    const non = ALL.filter(n => ms.members.indexOf(n) < 0);
+    let kind = !non.length ? 'leave' : ms.members.length < 2 ? 'join' : (Math.random() < 0.65 ? 'join' : 'leave');
+    let n;
+    if(kind === 'join'){
+      n = rnd(non); ms.A[n] = freeCell(ms.A); ms.links[n] = '';   // 새 노드의 링크 칸은 비워 두고, None도 학생이 직접 씀
+      ms.hist.push(n + " = Node('" + n + "')   # " + ms.A[n] + '번 칸에 새 노드, 링크 칸은 직접 씁니다');
+    } else { n = rnd(ms.members); ms.hist.push("# '" + n + "' 탈퇴 신청"); }
+    ms.last = ms.hist.length - 1;
+    ms.task = {kind:kind, name:n}; ms.check = null; ms.solved = false;
+    return kind === 'join' ? Q(n) + jo(n, '이') + ' 가입했습니다. 어느 링크가 ' + Q(n) + jo(n, '을') + ' 가리켜야 할까요?'
+      : Q(n) + jo(n, '이') + ' 탈퇴를 신청했습니다. ' + Q(n) + jo(n, '을') + ' 건너뛰도록 링크를 바꾸세요.';
+  }
+  function taskText(){
+    const t = ms.task;
+    if(!t) return ms.solved ? '완료! 다음 일을 받으세요' : '-';
+    return t.kind === 'join' ? Q(t.name) + ' 가입 (' + ms.A[t.name] + '번 칸)' : Q(t.name) + ' 탈퇴 신청';
+  }
+
+  function drawManual(){
+    const cfg = CFG, A = ms.A, c = ms.check, show = $('showArr').checked || !!c, id = 'mm', an = ms.anim;
+    ms.anim = false;
+    const byAddr = byAddrOf(A), names = Object.keys(A), t = ms.task;
+    const cell = a => { const i = CELLS.indexOf(a), cc = i % cfg.cols, w = Math.floor(i / cfg.cols); return {x:cfg.gx + cc*cfg.cw, y:cfg.gy + w*cfg.ch}; };
+    const posA = a => { const q = cell(a); return {x:q.x + (cfg.cw - NW)/2, y:q.y + cfg.ch - NH - 8}; };
+    const H = {x:cfg.gx + 40, y:cfg.hy, w:78, h:24};
+    const rects = {}; names.forEach(n => { const p = posA(A[n]); rects[n] = {x:p.x, y:p.y, w:NW, h:NH}; });
+    const obs = Object.values(rects).concat([H]);
+    const B = {x:cfg.gx - 4, y:cfg.hy - 2, w:cfg.cols*cfg.cw + 8, h:cfg.gy + cfg.rows*cfg.ch - cfg.hy + 6};
+    const tgtRect = a => byAddr[a] ? rects[byAddr[a]] : null;
+    const toAddr = (from, a) => {
+      const tp = posA(a), tr = tgtRect(a), o2 = obs.filter(o => o !== tr);
+      if(from === 'head') return route([[[H.x + H.w, H.y + H.h/2], [1, 0]], [[H.x + H.w/2, H.y + H.h], [0, 1]]], tp, H, o2, B);
+      const s0 = rects[from];
+      return route([[[s0.x + NW, s0.y + NM + 12], [1, 0]], [[s0.x, s0.y + NM + 12], [-1, 0]], [[s0.x + NW/2, s0.y + NH], [0, 1]]], tp, s0, o2, B);
+    };
+    let s = MK(id), cells = '', arrows = '', nodes = '', tags = '', hits = '', pills = '';
+    CELLS.slice(0, cfg.cols*cfg.rows).forEach(a => {
+      const q = cell(a);
+      cells += '<rect class="cell" x="' + q.x + '" y="' + q.y + '" width="' + cfg.cw + '" height="' + cfg.ch + '"/>' + tx(q.x + 6, q.y + 14, String(a), {fs:11, mono:true, col:byAddr[a] ? BROWN : MUTE, a:'start'});
+    });
+    // 검사 결과: 따라간 길(파랑), 길 잃은 노드(회색)
+    const onPath = {}, hopIdx = {};
+    if(c){ c.path.forEach((n, i) => { onPath[n] = true; hopIdx[n] = i; }); }
+    const edge = (from, v) => {
+      if(v === null || v === '' || !show) return;
+      const p = toAddr(from, v), dangling = !byAddr[v];
+      if(dangling){ arrows += '<path d="' + p.d + '" class="ar cut"/>' + tx(p.mid[0], p.mid[1] + 5, '?', {fs:15, fw:900, col:RED}); return; }
+      const i = from === 'head' ? 0 : (onPath[from] && onPath[byAddr[v]] ? hopIdx[from] + 1 : -1);
+      const traced = c && (from === 'head' ? c.path.length > 0 : i > 0 && c.path[i - 1] === from && c.path[i] === byAddr[v]);
+      arrows += pth(p.d, from === 'head' ? 'b' : 'k', id, from === 'head' ? 'b' : 'k');
+      if(traced) arrows += grp('hop', (from === 'head' ? 0 : i)*0.35, pth(p.d, 'b', id, 'b'));
+    };
+    edge('head', ms.head);
+    names.forEach(n => edge(n, ms.links[n]));
+    // head 상자
+    s += tx(cfg.gx, H.y + 16, 'head', {fs:12, mono:true, col:BLUE, a:'start'});
+    s += '<rect x="' + H.x + '" y="' + H.y + '" width="' + H.w + '" height="' + H.h + '" rx="6" fill="#DBEAFE" stroke="' + (c && c.err && c.err.at === 'head' ? RED : BLUE) + '" stroke-width="' + (c && c.err && c.err.at === 'head' ? 3 : 2) + '"/>' + numTxt(H.x + H.w/2, H.y + 16.5, ms.head, undefined, 12);
+    hits += '<rect class="lkhit" data-k="head" x="' + H.x + '" y="' + H.y + '" width="' + H.w + '" height="' + H.h + '" rx="6"/>';
+    if(ms.head === null) pills += nonePill(H.x + H.w, H.y + H.h/2, show);
+    // 노드
+    names.forEach(n => {
+      const p = rects[n];
+      let cls = '';
+      if(c && c.lost.indexOf(n) >= 0) cls = 'lost';
+      if(ms.links[n] === '') cls += ' blank';
+      if(c && c.bad === n) cls += ' bad';
+      const out = t && t.kind === 'leave' && n === t.name;
+      nodes += '<g class="nd ' + cls + '" data-n="' + esc(n) + '">' +
+        '<rect class="bx" x="' + p.x + '" y="' + p.y + '" width="' + NW + '" height="' + NH + '" rx="8"/>' +
+        '<rect class="lk" x="' + (p.x + 1.2) + '" y="' + (p.y + NM) + '" width="' + (NW - 2.4) + '" height="' + (NH - NM - 1.2) + '" rx="6"/>' +
+        '<line class="dv" x1="' + p.x + '" y1="' + (p.y + NM) + '" x2="' + (p.x + NW) + '" y2="' + (p.y + NM) + '"/>' +
+        (out ? '<path d="M' + (p.x + 12) + ' ' + (p.y + 5) + 'L' + (p.x + NW - 12) + ' ' + (p.y + NM - 3) + 'M' + (p.x + NW - 12) + ' ' + (p.y + 5) + 'L' + (p.x + 12) + ' ' + (p.y + NM - 3) + '" stroke="#D92323" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".85"/>' +
+          '<text x="' + (p.x + NW/2) + '" y="' + (p.y + 22) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + INK + '" stroke="#FFC93C" stroke-width="2.6" paint-order="stroke">' + esc(n) + '</text>'
+          : tx(p.x + NW/2, p.y + 22, n, {fs:14, fw:900, col:INK})) +
+        (ms.links[n] === '' ? tx(p.x + NW/2, p.y + 48, '?', {fs:13, fw:900, col:RED, mono:true}) : numTxt(p.x + NW/2, p.y + 48, ms.links[n])) + '</g>';
+      hits += '<rect class="lkhit" data-k="' + esc(n) + '" x="' + p.x + '" y="' + (p.y + NM) + '" width="' + NW + '" height="' + (NH - NM) + '" rx="6"/>';
+      if(ms.links[n] === null) pills += nonePill(p.x + NW, p.y + NM + 12, show);
+    });
+    // 아래 줄: 완료를 눌렀을 때만 따라간 결과를 보여 줌
+    let line;
+    if(c){
+      line = '<tspan fill="' + BLUE + '">head</tspan>' + c.path.map(n => ' → <tspan fill="' + INK + '">' + esc(n) + '(' + A[n] + ')</tspan>').join('') +
+        (c.err ? ' → <tspan fill="' + RED + '">' + (c.err.t === 'cycle' ? esc(c.err.to) + '(다시)' : c.err.t === 'empty' ? '? (비어 있음)' : c.err.v + '(빈 칸)') + ' ✕</tspan>' : ' → <tspan fill="' + RED + '">None</tspan>');
+    } else line = '<tspan fill="' + MUTE + '">완료를 누르면 head부터 따라간 결과가 여기에 나옵니다.</tspan>';
+    s += cells + arrows + nodes + pills + tags + hits;
+    s += '<text x="' + cfg.gx + '" y="' + cfg.ly + '" font-size="' + cfg.lfs + '" font-weight="900" fill="' + INK + '">' + line + '</text>';
+    const svg = $('stage');
+    svg.classList.toggle('anim', an);
+    svg.innerHTML = s;
+  }
+  // None 표시: 링크가 None이면 짧은 화살표로 'None' 끝을 보여 줌
+  function nonePill(x, y, show){
+    return (show ? '<path d="M' + (x + 1) + ' ' + y + 'L' + (x + 9) + ' ' + y + '" class="ar r" marker-end="url(#mmr)" style="stroke-width:2.4"/>' : '') +
+      '<rect x="' + (x + 11) + '" y="' + (y - 9) + '" width="34" height="18" rx="9" fill="#FFE0E0" stroke="' + RED + '" stroke-width="1.6"/>' + tx(x + 28, y + 4, 'None', {fs:10, fw:900, col:RED, mono:true});
+  }
+
+  function renderManualCode(){
+    const lineH = (t, cls) => '<span class="l' + (cls ? ' ' + cls : '') + '">' + paint(t).replace(/(#.*)$/, '<span class="c">$1</span>') + '</span>';
+    let h = '';
+    if(ms.last >= 0) h += lineH(ms.hist[ms.last], 'on') + '<span class="l"> </span>';
+    h += '<span class="l c"># 링크 칸에 주소를 쓰면 .next 에 그 칸의 노드가 들어갑니다</span>';
+    NODE_SRC.forEach(t => h += lineH(t, 'off'));
+    $('now').innerHTML = h;
+    $('nowTitle').textContent = '방금 한 일';
+    const A = ms.A, byAddr = byAddrOf(A), show = v => v === null ? 'None' : v === '' ? '? (아직 안 씀)' : v + ' (' + (byAddr[v] ? esc(byAddr[v]) : '빈 칸') + ')';
+    let v = 'club.<span class="vh">head</span> = ' + show(ms.head);
+    Object.keys(A).sort((a, b) => A[a] - A[b]).forEach(n => { v += '\n' + A[n] + ' ' + esc(n) + ' → next = ' + show(ms.links[n]); });
+    $('vars').innerHTML = v;
+    const hp = $('hist');
+    hp.textContent = '# class Node, class Club 정의는\n# 복사할 때 들어갑니다\n\n' + ms.setup.join('\n') + (ms.hist.length ? '\n' + ms.hist.join('\n') : '');
+    hp.scrollTop = hp.scrollHeight;
+  }
+  function renderM(){
+    $('bDone').disabled = !ms.task;
+    drawManual(); renderManualCode();
+  }
+
+  // 주소 입력 칸
+  const ed = $('editor'), edIn = $('edIn');
+  let edKey = null;
+  function openEditor(key, x, y){
+    const k = $('stageWrap').clientWidth/640;
+    edKey = key;
+    ed.style.left = Math.max(0, Math.min(x*k, $('stageWrap').clientWidth - 140)) + 'px';
+    ed.style.top = (y*k) + 'px';
+    const cur = key === 'head' ? ms.head : ms.links[key];
+    edIn.value = cur === null ? 'None' : cur === '' ? '' : String(cur);
+    ed.hidden = false; edIn.focus(); edIn.select();
+  }
+  function commitEdit(){
+    if(!edKey) return;
+    const raw = edIn.value.trim();
+    let v;
+    if(/^none$/i.test(raw)) v = null;
+    else if(/^\d{3}$/.test(raw) && CELLS.indexOf(+raw) >= 0) v = +raw;
+    else { setMsg('주소는 101~112 중 하나나 None으로 입력합니다.', 'warn'); edIn.focus(); return; }
+    const key = edKey; ed.hidden = true; edKey = null;
+    const byAddr = byAddrOf(ms.A), tg = v === null ? 'None' : byAddr[v];
+    const lhs = key === 'head' ? 'club.head' : key + '.next';
+    ms.hist.push(tg ? lhs + ' = ' + tg + '   # ' + (v === null ? 'None' : v) + ' 입력' : '# ' + lhs + ' = ?   # ' + v + '번 칸에는 노드가 없음');
+    ms.last = ms.hist.length - 1;
+    if(key === 'head') ms.head = v; else ms.links[key] = v;
+    ms.check = null;
+    renderM();
+    const sv = v === null ? 'None' : String(v);
+    setMsg((key === 'head' ? 'head' : Q(key) + '의 링크') + '에 ' + sv + jo(sv, '을') + ' 썼습니다.', '');
+  }
+  $('edOk').onclick = commitEdit;
+  edIn.addEventListener('keydown', e => { if(e.key === 'Enter') commitEdit(); if(e.key === 'Escape'){ ed.hidden = true; edKey = null; } });
+
+  // 완료: head부터 따라가며 검사
+  function doCheck(){
+    const byAddr = byAddrOf(ms.A), t = ms.task;
+    const path = [], seen = {};
+    let v = ms.head, from = 'head', err = null;
+    while(v !== null){
+      if(v === ''){ err = {t:'empty', at:from}; break; }
+      const n = byAddr[v];
+      if(!n){ err = {t:'nocell', at:from, v:v}; break; }
+      if(seen[n]){ err = {t:'cycle', at:from, to:n}; break; }
+      path.push(n); seen[n] = true; from = n; v = ms.links[n];
+    }
+    const exp = t.kind === 'join' ? ms.members.concat([t.name]).sort() : ms.members.filter(n => n !== t.name);
+    const lost = Object.keys(ms.A).filter(n => !seen[n] && n !== (t.kind === 'leave' ? t.name : null));
+    let ord = -1;
+    for(let i = 0; i < path.length - 1; i++) if(!(path[i] < path[i + 1])){ ord = i; break; }
+    const stay = t.kind === 'leave' && !!seen[t.name];
+    const ok = !err && ord < 0 && !stay && !lost.length && path.join() === exp.join();
+    let bad = null, msg;
+    const qs = a => a.slice(0, 2).map(Q).join(', ') + (a.length > 2 ? ' 등' : '');
+    if(err && err.t === 'empty'){ bad = err.at; msg = Q(err.at) + '의 링크 칸이 비어 있습니다. 주소나 None을 써야 합니다.'; }
+    else if(err && err.t === 'nocell'){ bad = err.at === 'head' ? null : err.at; msg = (err.at === 'head' ? 'head' : Q(err.at) + '의 링크') + '가 가리키는 ' + err.v + '번 칸에는 노드가 없습니다.'; }
+    else if(err){ bad = err.at; msg = Q(err.at) + '의 링크가 다시 ' + Q(err.to) + '(으)로 돌아와 끝나지 않습니다.'.replace('(으)로', jo(err.to, '으로')); }
+    else if(ord >= 0){ bad = path[ord]; msg = Q(path[ord]) + ' 다음에 ' + Q(path[ord + 1]) + jo(path[ord + 1], '이') + ' 오면 가나다순이 아닙니다.'; }
+    else if(stay){ msg = Q(t.name) + jo(t.name, '이') + ' 아직 명단에 이어져 있습니다. 건너뛰도록 바꿔야 합니다.'; }
+    else if(lost.length){ msg = (path.length ? 'head부터 따라가면 ' + Q(path[path.length - 1]) + '에서 끝납니다. ' : 'head가 None이라 ') + qs(lost) + '에는 갈 수 없습니다.'; }
+    else msg = '완료! head부터 None까지 가나다순으로 바르게 이어졌습니다.';
+    ms.check = {path:path, err:err, lost:lost, ord:ord, stay:stay, ok:ok, bad:bad};
+    ms.anim = true;
+    ms.hist.push('# 완료 확인: ' + (ok ? '성공' : '다시 고치기'));
+    ms.last = ms.hist.length - 1;
+    renderM();
+    setMsg('head부터 링크를 따라가며 검사합니다…', '');
+    clearTimeout(chkTimer);
+    chkTimer = setTimeout(() => {
+      setMsg(msg, ok ? 'good' : 'bad');
+      if(ok){
+        if(t.kind === 'leave'){ delete ms.A[t.name]; delete ms.links[t.name]; ms.hist.push("# '" + t.name + "' 탈퇴 완료: 이제 아무 링크도 가리키지 않습니다"); ms.last = ms.hist.length - 1; }
+        ms.members = exp; ms.task = null; ms.solved = true;
+        renderM();
+        chkTimer = setTimeout(() => { const m2 = newTask(); renderM(); setMsg(m2, ''); }, 2200);
+      }
+    }, path.length*350 + 500);
+  }
+  $('bDone').onclick = () => { ed.hidden = true; if(ms.task) doCheck(); };
+  $('bReset2').onclick = () => { clearTimeout(chkTimer); ed.hidden = true; ms = mFresh(); const m = newTask(); renderM(); setMsg(m, ''); };
+  $('showArr').onchange = () => drawManual();
+
+  function setMode(m){
+    mode = m; clearTimeout(chkTimer); ed.hidden = true;
+    $('mAuto').setAttribute('aria-pressed', m === 'auto');
+    $('mManual').setAttribute('aria-pressed', m === 'manual');
+    $('panelAuto').hidden = m !== 'auto'; $('panelManual').hidden = m !== 'manual';
+    $('missionsAuto').hidden = m !== 'auto'; $('missionsManual').hidden = m !== 'manual';
+    if(m === 'manual'){ ms = mFresh(); const t = newTask(); renderM(); setMsg(t, ''); }
+    else { st = fresh(); $('qName').value = ''; render(); setMsg(START_MSG, ''); }
+  }
+  $('mAuto').onclick = () => { if(mode !== 'auto') setMode('auto'); };
+  $('mManual').onclick = () => { if(mode !== 'manual') setMode('manual'); };
+  $('stage').addEventListener('click', e => {
+    if(mode !== 'manual') return;
+    const h = e.target.closest('.lkhit'); if(!h) return;
+    const key = h.getAttribute('data-k');
+    openEditor(key, +h.getAttribute('x'), +h.getAttribute('y') + +h.getAttribute('height') + 2);
+  });
+
+  render();
+  setMsg(START_MSG, '');
+  if(location.hash === '#sim') showTab('sim', true);
+})();
+</script>
 </body>
 </html>
